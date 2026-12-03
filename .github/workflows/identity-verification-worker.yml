@@ -6,13 +6,24 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: identity-verification-worker-production
+  group: identity-verification-worker-production-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
+  schedule-production:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the released workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run identity-verification-worker.yml --repo "$GITHUB_REPOSITORY" --ref production
+
   process:
     name: Process identity verification work
-    if: ${{ github.ref == 'refs/heads/main' && vars.DIDIT_WORKER_ENABLED == 'true' }}
+    if: ${{ github.ref == 'refs/heads/production' && vars.DIDIT_WORKER_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     environment: identity-verification-worker-production
@@ -23,7 +34,7 @@ jobs:
       IDENTITY_VERIFICATION_BATCH_SIZE: "25"
 
     steps:
-      - name: Checkout trusted main revision
+      - name: Checkout released production revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Setup Node
@@ -80,7 +91,7 @@ jobs:
   alert:
     name: Maintain worker failure alert
     needs: process
-    if: ${{ always() && github.ref == 'refs/heads/main' && vars.DIDIT_WORKER_ENABLED == 'true' }}
+    if: ${{ always() && github.ref == 'refs/heads/production' && vars.DIDIT_WORKER_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:

@@ -5,9 +5,9 @@ const workflow = readFileSync(".github/workflows/identity-verification-worker.ym
 const readiness = readFileSync("docs/identity-verification/production-readiness.md", "utf8");
 
 describe("identity verification operations", () => {
-  it("keeps the five-minute worker isolated, main-only, and disabled by default", () => {
+  it("keeps the five-minute worker isolated, production-only, and disabled by default", () => {
     expect(workflow).toContain('cron: "*/5 * * * *"');
-    expect(workflow).toContain("github.ref == 'refs/heads/main'");
+    expect(workflow).toContain("github.ref == 'refs/heads/production'");
     expect(workflow).toContain("vars.DIDIT_WORKER_ENABLED == 'true'");
     expect(workflow).toContain("environment: identity-verification-worker-production");
     expect(workflow).toContain("EXPECTED_SUPABASE_HOST: xizzzczzhqzabcipbgep.supabase.co");
