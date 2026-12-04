@@ -35,7 +35,7 @@ export function LandingExperience({ variant = "clarity" }: { variant?: LandingVa
         <VivIntroBrand href="/" variant="horizontal" className={styles.brand} priority />
         <nav className={styles.navigation} aria-label="Main navigation">
           <ThemeSwitch />
-          <div className={styles.navigationLinks}><a href="#how">How it works</a><a href="#privacy">Your privacy</a><Link href="/received-a-link">Received a link?</Link><a href="#questions">Questions</a></div>
+          <div className={styles.navigationLinks}><a href="#how">How it works</a><a href="#privacy">Your privacy</a><Link className={styles.recipientLink} href="/received-a-link">Received a link?</Link><a href="#questions">Questions</a></div>
           <Link href="/login" className={styles.signIn}>Sign in</Link>
         </nav>
       </header>
@@ -46,7 +46,7 @@ export function LandingExperience({ variant = "clarity" }: { variant?: LandingVa
             <p className={styles.eyebrow}>A simple way to introduce yourself</p><h1>{concept.headline}</h1><p className={styles.heroLead}>{concept.lead}</p>
             <div className={styles.heroActions}><MarketingLink action="create" href="/signup" className={styles.primaryButton}>Create your introduction <ArrowRight aria-hidden="true" /></MarketingLink><MarketingLink action="sample" href="/demo" className={styles.secondaryButton}>See a sample introduction</MarketingLink></div>
             <p className={styles.heroNote}><Check aria-hidden="true" /> Free. Private until you publish.</p>
-          </div><div className={styles.heroDemo}><AnanyaPhone priority /><Link href="/demo" className={styles.demoLink}>Open the sample introduction <ArrowRight aria-hidden="true" /></Link></div>
+          </div><div className={styles.heroDemo}><AnanyaPhone priority hero /></div>
         </section>
 
         <ProductStory />

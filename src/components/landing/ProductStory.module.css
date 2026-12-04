@@ -43,3 +43,7 @@
   .phoneFigure { width: min(84%, 320px); }
   .copy > p { font-size: 1rem; }
 }
+
+/* Frame the portrait and profile details in the hero; the tour shows the full capture. */
+.phoneFigure[data-hero] .screen { aspect-ratio: 1 / 1.55; }
+.phoneFigure[data-hero] img { object-fit: cover; object-position: center bottom; }

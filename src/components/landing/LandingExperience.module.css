@@ -206,8 +206,6 @@
 
 .heroDemo { text-align: center; }
 .heroDemo > figure { max-width: min(320px, calc((100svh - 210px) / 2)); }
-.demoLink { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: 1rem; font-size: .85rem; font-weight: 600; text-decoration: underline !important; text-underline-offset: 4px; }
-.demoLink svg { width: 1rem; }
 .vivaraWord { display: block; margin-top: .4rem; font-family: "Akaya Kanadaka", serif; font-size: clamp(4rem, 8vw, 6rem); font-weight: 400; line-height: 1.25; letter-spacing: 0; }
 .vivaraWord [data-vivara-letter] { display: inline-block; }
 .meaningRule { height: 2px; width: min(100%, 16rem); background: var(--workspace-ink); margin-top: 1.5rem; }
@@ -524,7 +522,7 @@
 
 
 @media (max-width: 1080px) {
-  .navigationLinks { display: none; }
+  .navigationLinks a:not(.recipientLink) { display: none; }
   .hero { grid-template-columns: minmax(0, 0.82fr) minmax(460px, 1.18fr); gap: 2rem; }
   .hero h1 { font-size: clamp(3.15rem, 6vw, 4.4rem); }
 }
@@ -564,14 +562,16 @@
 }
 
 @media (max-width: 620px) {
-  .header { min-height: 68px; }
+  .header { min-height: 68px; gap: .5rem; flex-wrap: wrap; }
+  .navigation { margin-inline-start: auto; }
   .signIn { display: inline-flex; }
   .brand { font-size: 0.75rem; }
   .navigation { gap: 0.5rem; }
-  .hero { gap: 2.5rem; padding-block: 3rem 3.5rem; }
+  .hero { gap: 1.25rem; padding-block: 1.5rem 2rem; }
+  .heroDemo > figure { width: min(100%, 15rem); }
   .hero h1 { margin-top: 1rem; font-size: clamp(2.75rem, 14vw, 4rem); line-height: 0.98; }
   .clarity .hero h1 { max-width: 13ch; font-size: clamp(2.6rem, 12.5vw, 3.45rem); }
-  .heroLead { margin-top: 1.5rem !important; font-size: 0.98rem; line-height: 1.6; }
+  .heroLead { margin-top: 1rem !important; font-size: 0.98rem; line-height: 1.6; }
   .heroActions { flex-direction: column; align-items: stretch; margin-top: 1.5rem; }
   .heroActions a { width: 100%; }
   .visual { padding: 7rem 0 1.5rem; }

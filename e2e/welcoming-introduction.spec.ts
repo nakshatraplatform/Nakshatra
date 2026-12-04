@@ -11,6 +11,8 @@ test("the revised landing copy uses the product-first section order in both them
     await expect(page.locator("#questions details")).toHaveCount(6);
     await expect(page.locator("#top").getByRole("link", { name: "Create your introduction" })).toHaveAttribute("href", "/signup");
     await expect(page.locator("#top").getByRole("link", { name: "See a sample introduction" })).toHaveAttribute("href", "/demo");
+    await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Received a link?" })).toBeVisible();
+    await expect(page.locator('#top a[href="/demo"]')).toHaveCount(1);
     await expect(page.locator("#beta")).toContainText("create and publish your own introduction");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
     await page.screenshot({ path: testInfo.outputPath(`welcoming-landing-${theme}.png`), animations: "disabled" });
