@@ -33,8 +33,8 @@ describe("production database workflow", () => {
     expect(workflow).toMatch(/confirm_production:\n(?:.*\n)*?        default: false\n        type: boolean/);
   });
 
-  it("previews on main without confirmation and selects no migration writes or final-history check", () => {
-    const selected = selectedSteps("refs/heads/main", false);
+  it("previews on production without confirmation and selects no migration writes or final-history check", () => {
+    const selected = selectedSteps("refs/heads/production", false);
     expect(selected.map((step) => step.name)).toContain("Preview pending Supabase migrations");
     expect(selected.map((step) => step.name)).not.toContain("Apply pending Supabase migrations");
     expect(selected.map((step) => step.name)).not.toContain("Verify production migration history");
@@ -45,7 +45,7 @@ describe("production database workflow", () => {
   });
 
   it("previews before explicitly confirmed application and verifies history afterwards", () => {
-    const names = selectedSteps("refs/heads/main", true).map((step) => step.name);
+    const names = selectedSteps("refs/heads/production", true).map((step) => step.name);
     const preview = names.indexOf("Preview pending Supabase migrations");
     const apply = names.indexOf("Apply pending Supabase migrations");
     const verify = names.indexOf("Verify production migration history");
@@ -55,6 +55,7 @@ describe("production database workflow", () => {
   });
 
   it.each([false, true])("does not select production steps from a feature branch (confirmed=%s)", (confirmed) => {
+    expect(selectedSteps("refs/heads/main", confirmed)).toEqual([]);
     expect(selectedSteps("refs/heads/fix/test", confirmed)).toEqual([]);
   });
 

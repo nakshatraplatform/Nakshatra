@@ -6,13 +6,24 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: production-maintenance-health
+  group: production-maintenance-health-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
+  schedule-production:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the released workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run production-health.yml --repo "$GITHUB_REPOSITORY" --ref production
+
   health:
     # The watchdog must report disabled/missing configuration, not skip it.
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/production' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     environment: production
@@ -32,7 +43,7 @@ jobs:
 
   alert:
     needs: health
-    if: ${{ always() && github.ref == 'refs/heads/main' && needs.health.result != 'success' }}
+    if: ${{ always() && github.ref == 'refs/heads/production' && needs.health.result != 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:

@@ -6,13 +6,24 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: broker-introduction-maintenance-production
+  group: broker-introduction-maintenance-production-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
+  schedule-production:
+    if: github.event_name == 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the released workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run broker-introduction-maintenance.yml --repo "$GITHUB_REPOSITORY" --ref production
+
   process:
     name: Expire broker introduction passes
-    if: ${{ github.ref == 'refs/heads/main' && vars.BROKER_INTRODUCTION_WORKER_ENABLED == 'true' }}
+    if: ${{ github.ref == 'refs/heads/production' && vars.BROKER_INTRODUCTION_WORKER_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
     environment: broker-introduction-worker-production
@@ -21,7 +32,7 @@ jobs:
     env:
       EXPECTED_SUPABASE_HOST: xizzzczzhqzabcipbgep.supabase.co
     steps:
-      - name: Checkout trusted main revision
+      - name: Checkout released production revision
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
