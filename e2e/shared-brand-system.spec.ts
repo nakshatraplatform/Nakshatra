@@ -68,7 +68,7 @@ test("inverse demo and landing examples retain readable text in both themes", as
   for (const theme of ["light", "dark"]) {
     await page.goto("/");
     if (theme === "dark") await page.getByRole("switch", { name: "Dark mode", checked: false }).click();
-    await expect(page.locator("#how")).not.toHaveAttribute("data-bookshelf", "true");
+    await expect(page.locator("#how")).not.toHaveAttribute("data-process-list", "true");
     await page.evaluate(() => document.fonts.ready);
     const step = page.locator("#tour-step-04");
     await step.scrollIntoViewIfNeeded();

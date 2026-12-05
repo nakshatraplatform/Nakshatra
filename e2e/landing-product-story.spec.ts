@@ -27,7 +27,7 @@ test("desktop story follows the chapter while phone and reduced motion remain in
   await expect(story.locator("article figure").first()).toBeHidden();
   for (const image of await story.locator("article figure").all().then(images => images.slice(1))) await expect(image).toBeVisible();
   await expect(story.locator("aside")).toBeHidden();
-  await expect(page.locator("#how")).not.toHaveAttribute("data-bookshelf", "true");
+  await expect(page.locator("#how")).not.toHaveAttribute("data-process-list", "true");
   await page.setViewportSize({ width: 932, height: 430 });
   await expect(story).not.toHaveAttribute("data-story-motion", "true");
   await page.setViewportSize({ width: 1440, height: 900 });

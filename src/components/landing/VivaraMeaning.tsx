@@ -1,13 +1,12 @@
 import styles from "./LandingExperience.module.css";
-import { MeaningMotion } from "./MeaningMotion";
 
 export function VivaraMeaning() {
   return (
-    <MeaningMotion className={styles.meaningSection}>
+    <section id="vivara" className={styles.meaningSection} aria-labelledby="vivara-heading">
       <div className={styles.sectionHeading}>
-        <h2 id="vivara-heading">Why we call it a <span className={styles.vivaraWord} data-vivara-word aria-label="Vivara"><span aria-hidden="true">{[..."Vivara"].map((letter, index) => <span key={index} data-vivara-letter>{letter}</span>)}</span></span></h2>
+        <h2 id="vivara-heading">Why we call it a <span className={styles.vivaraWord} data-vivara-word>Vivara</span></h2>
         <p className={styles.kannadaWord} lang="kn">ವಿವರ</p>
-        <div className={styles.meaningRule} data-meaning-rule aria-hidden="true" />
+        <div className={styles.meaningRule} aria-hidden="true" />
       </div>
       <div className={styles.meaningCopy}>
         <p>In Kannada, <em>vivara</em> can mean an explanation or account in detail. We chose it for the link you share when you want a prospective partner to get to know you.</p>
@@ -19,6 +18,6 @@ export function VivaraMeaning() {
         </dl>
         <a className={styles.meaningSource} href="https://alar.ink/dictionary/kannada/english/%E0%B2%B5%E0%B2%BF%E0%B2%B5%E0%B2%B0">Read the Kannada dictionary entry for vivara</a>
       </div>
-    </MeaningMotion>
+    </section>
   );
 }
