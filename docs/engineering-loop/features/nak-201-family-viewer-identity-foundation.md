@@ -99,9 +99,9 @@ roster that works across all of the candidate's active broker relationships:
   expired/revoked/replaced token, or a modified opaque reference grants no
   access and receives a neutral unavailable result.
 - Rejected/revoked memberships and consumed/replaced invitations immediately
-  scrub email hashes, hints and unnecessary person fields. Expired unconsumed
-  invitation scrubbing remains a mandatory NAK-207 retention-worker gate before
-  pilot activation.
+  scrub email hashes, hints and unnecessary person fields. The
+  [NAK-207 worker](nak-207-brokerdesk-pilot-hardening.md) adds expired unconsumed
+  invitation scrubbing. Activation and recovery evidence remain pilot gates.
 - Account deletion preparation revokes affected memberships, destroys pending
   tokens, scrubs invitation/member identity fields and nulls actor provenance
   before the Auth account is deleted. It matches both actor UUIDs and the

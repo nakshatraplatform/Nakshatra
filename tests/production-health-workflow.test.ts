@@ -9,7 +9,11 @@ it("checks and alerts on production even when the dispatcher enable variable is 
   expect(alert).toContain("    if: ${{ always() && github.ref == 'refs/heads/production' && needs.health.result != 'success' }}");
   expect(workflow).not.toContain("vars.PRODUCTION_WORKER_ENABLED");
   expect(health).toContain("    environment: production");
-  expect(health).toContain("https://www.vivintro.com/api/internal/production-health");
+  expect(health).toContain("run: node scripts/check-production-health.mjs");
+  const checker = readFileSync("scripts/check-production-health.mjs", "utf8");
+  expect(checker).toContain("https://www.vivintro.com/api/internal/production-health");
   expect(workflow).not.toContain("/api/internal/production-maintenance");
-  expect(health).toContain("test ${#PRODUCTION_WORKER_SECRET} -ge 32");
+  expect(checker).toContain("secret.length < 32");
+  expect(checker).toContain("response.status === 200 && health?.healthy === true");
+  expect(health).not.toContain("continue-on-error");
 });

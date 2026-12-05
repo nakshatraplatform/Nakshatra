@@ -1,7 +1,44 @@
 # VivIntro / Nakshatra project map
 
+- [VivIntroDesk shared vision and delivery plan](../VIVINTRODESK_PRODUCT_AND_DELIVERY_PLAN.md)
+  is the 28 November handoff for the B2C collaborator: product/business scope,
+  current-main versus local gaps, communication expectations, BD-01–24 and
+  prioritized delivery gates. The 29 November filter scope reclassifies stories as
+  12 implemented, 6 refinement, 4 pending and 2 deferred; no new runtime code
+  is implied by this scope reduction.
+  Demo readiness stays separate; story ownership
+  remains unassigned until joint review. No runtime changes or release evidence
+  are implied by this planning document.
+
+- [VivIntro Matchmaking Centre POC](../vivintrodesk-broker-poc-brief.md)
+  contains the presenter script and feedback checklist for the fictional
+  broker workspace and guided single-agency demo.
+
+- [Broker filter contract and B2C form review](../vivintrodesk-matching-criteria-contract.md)
+  records the 29 November broker-only filter scope. No default gotra gate or
+  reciprocal customer Must have engine for V1. Reuse published facts and current
+  validation; derive exact numeric height and handle optional education/astrology.
+  [Old exact fields](../vivintrodesk-matching-fields-v1.md) and 77 fixtures are
+  historical. The local 29 November prototype implements six filters without gotra decisions;
+  production integration remains pending.
+
+- [One-week broker demo plan](../vivintrodesk-one-week-broker-demo-plan.md)
+  records the 17 November decision to demonstrate sample-data B2B workflows
+  before live onboarding. Prioritize the existing prototype's core journey,
+  optional family participation, one broker agency and repeatable demo
+  controls; map later integration to the existing NAK-200–206 services.
+
+- [NAK-208 workflow wireframe refresh](features/nak-208-vivintrodesk-ui-wireframes.md)
+  updates the standalone prototype to NAK-205/206 broker-recorded decisions,
+  candidate/family review views and closed-access scenarios. Preview at
+  `http://127.0.0.1:3100`; fictional local state only.
+
 - [Personal approved files and interest email recovery](features/personal-approved-files.md)
   covers per-request media authorization, guest sign-in and the disabled production mail scheduler.
+
+- [NAK-207 VivIntroDesk pilot readiness](features/nak-207-brokerdesk-pilot-hardening.md)
+  records production NAK-205/206 smoke evidence, broker-only expired invitation
+  retention, operational blockers and the pilot entry gate.
 
 - [NAK-204 Introduction action workspace](features/nak-204-introduction-action-workspace.md):
   local B2B list/detail pages, guarded per-side sharing and manual reminder

@@ -1,0 +1,1517 @@
+{
+  "schemaVersion": 1,
+  "status": "historical_superseded_2026_11_29",
+  "purpose": "Historical 18 November expectations superseded by the 29 November broker-filter scope. Do not use as current V1 acceptance, production data or API request bodies.",
+  "patchFormat": "Evaluation cases apply RFC 6902 replace operations to evaluationBase before evaluation.",
+  "proposedDetailCases": [
+    "G11",
+    "G12",
+    "P06",
+    "L03",
+    "R03"
+  ],
+  "catalogFixture": {
+    "version": "synthetic-test-v1",
+    "notice": "All gotra identities, aliases and city IDs here are synthetic. Do not load into production vocabularies.",
+    "gotras": [
+      {
+        "code": "gotra:test_a",
+        "label": "Example Gotra A",
+        "aliases": [
+          "Example A",
+          "Example-A"
+        ]
+      },
+      {
+        "code": "gotra:test_b",
+        "label": "Example Gotra B",
+        "aliases": [
+          "Example B"
+        ]
+      }
+    ],
+    "cities": [
+      {
+        "id": 101,
+        "label": "Example City",
+        "countryCode": "US",
+        "subdivisionCode": "US-MA"
+      },
+      {
+        "id": 201,
+        "label": "Example City",
+        "countryCode": "IN",
+        "subdivisionCode": "IN-KA"
+      }
+    ]
+  },
+  "evaluationBase": {
+    "platformEligible": true,
+    "activePairExists": false,
+    "asOfDate": "2026-11-18",
+    "a": {
+      "facts": {
+        "ageYears": {
+          "quality": "known",
+          "value": 29
+        },
+        "heightCm": {
+          "quality": "known",
+          "value": 175
+        },
+        "gender": {
+          "quality": "known",
+          "value": "male"
+        },
+        "communityCode": {
+          "quality": "known",
+          "value": "arya_vysya"
+        },
+        "paternalGotra": {
+          "enteredText": "Example A",
+          "canonicalCode": "gotra:test_a",
+          "quality": "known",
+          "confirmationState": "confirmed",
+          "confirmedAt": "2026-11-17T10:00:00Z",
+          "confirmationSourceRef": "test-owner-publication-a",
+          "vocabularyVersion": "synthetic-test-v1"
+        },
+        "maternalGotra": {
+          "quality": "known",
+          "value": "gotra:test_a"
+        },
+        "maritalStatus": {
+          "quality": "known",
+          "value": "never_married"
+        },
+        "diet": {
+          "quality": "known",
+          "value": "vegetarian"
+        },
+        "smoking": {
+          "quality": "known",
+          "value": "never"
+        },
+        "drinking": {
+          "quality": "known",
+          "value": "never"
+        },
+        "currentLocation": {
+          "quality": "known",
+          "value": {
+            "level": "city",
+            "countryCode": "US",
+            "subdivisionCode": "US-MA",
+            "cityGeonameId": 101
+          }
+        },
+        "relocation": {
+          "quality": "known",
+          "value": {
+            "willingness": "no",
+            "destinationScope": "unspecified",
+            "destinations": []
+          }
+        }
+      },
+      "preferences": {
+        "schemaVersion": 1,
+        "revision": 1,
+        "confirmationState": "confirmed",
+        "criteria": {
+          "age": {
+            "importance": "any"
+          },
+          "height": {
+            "importance": "any"
+          },
+          "maritalStatus": {
+            "importance": "any"
+          },
+          "diet": {
+            "importance": "any"
+          },
+          "smoking": {
+            "importance": "any"
+          },
+          "drinking": {
+            "importance": "any"
+          },
+          "location": {
+            "importance": "any"
+          },
+          "relocation": {
+            "importance": "any"
+          }
+        }
+      }
+    },
+    "b": {
+      "facts": {
+        "ageYears": {
+          "quality": "known",
+          "value": 27
+        },
+        "heightCm": {
+          "quality": "known",
+          "value": 165.1
+        },
+        "gender": {
+          "quality": "known",
+          "value": "female"
+        },
+        "communityCode": {
+          "quality": "known",
+          "value": "arya_vysya"
+        },
+        "paternalGotra": {
+          "enteredText": "Example B",
+          "canonicalCode": "gotra:test_b",
+          "quality": "known",
+          "confirmationState": "confirmed",
+          "confirmedAt": "2026-11-17T10:00:00Z",
+          "confirmationSourceRef": "test-owner-publication-b",
+          "vocabularyVersion": "synthetic-test-v1"
+        },
+        "maternalGotra": {
+          "quality": "known",
+          "value": "gotra:test_a"
+        },
+        "maritalStatus": {
+          "quality": "known",
+          "value": "never_married"
+        },
+        "diet": {
+          "quality": "known",
+          "value": "vegan"
+        },
+        "smoking": {
+          "quality": "known",
+          "value": "former"
+        },
+        "drinking": {
+          "quality": "known",
+          "value": "socially"
+        },
+        "currentLocation": {
+          "quality": "known",
+          "value": {
+            "level": "city",
+            "countryCode": "US",
+            "subdivisionCode": "US-MA",
+            "cityGeonameId": 101
+          }
+        },
+        "relocation": {
+          "quality": "known",
+          "value": {
+            "willingness": "yes",
+            "destinationScope": "any",
+            "destinations": []
+          }
+        }
+      },
+      "preferences": {
+        "schemaVersion": 1,
+        "revision": 1,
+        "confirmationState": "confirmed",
+        "criteria": {
+          "age": {
+            "importance": "any"
+          },
+          "height": {
+            "importance": "any"
+          },
+          "maritalStatus": {
+            "importance": "any"
+          },
+          "diet": {
+            "importance": "any"
+          },
+          "smoking": {
+            "importance": "any"
+          },
+          "drinking": {
+            "importance": "any"
+          },
+          "location": {
+            "importance": "any"
+          },
+          "relocation": {
+            "importance": "any"
+          }
+        }
+      }
+    }
+  },
+  "evaluationCases": [
+    {
+      "id": "G01",
+      "description": "Different confirmed paternal gotras; equal maternal gotras do not fail the paternal-only gate; both explicitly choose Any.",
+      "patch": [],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true,
+        "reason": "PATERNAL_GOTRA_DIFFERENT",
+        "compatibilityPercentage": null
+      }
+    },
+    {
+      "id": "G02",
+      "description": "Same confirmed paternal identity blocks.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/canonicalCode",
+          "value": "gotra:test_a"
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/enteredText",
+          "value": "Example A"
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false,
+        "reason": "PATERNAL_GOTRA_SAME"
+      }
+    },
+    {
+      "id": "G03",
+      "description": "Missing paternal gotra blocks even with a known maternal value.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra",
+          "value": {
+            "enteredText": null,
+            "canonicalCode": null,
+            "quality": "missing",
+            "confirmationState": "unconfirmed",
+            "confirmedAt": null,
+            "confirmationSourceRef": null,
+            "vocabularyVersion": null
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false,
+        "reason": "PATERNAL_GOTRA_CONFIRMATION_REQUIRED"
+      }
+    },
+    {
+      "id": "G04",
+      "description": "Unrecognized spelling cannot prove a different gotra.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra",
+          "value": {
+            "enteredText": "Unreviewed spelling",
+            "canonicalCode": null,
+            "quality": "unresolved",
+            "confirmationState": "confirmed",
+            "confirmedAt": "2026-11-17T10:00:00Z",
+            "confirmationSourceRef": "test-owner-publication-b",
+            "vocabularyVersion": null
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false,
+        "reason": "PATERNAL_GOTRA_CONFIRMATION_REQUIRED"
+      }
+    },
+    {
+      "id": "G05",
+      "description": "Canonical value without owner confirmation still blocks.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/confirmationState",
+          "value": "unconfirmed"
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/confirmedAt",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/confirmationSourceRef",
+          "value": null
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false,
+        "reason": "PATERNAL_GOTRA_CONFIRMATION_REQUIRED"
+      }
+    },
+    {
+      "id": "G06",
+      "description": "Approved aliases with different text but same canonical identity block.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/canonicalCode",
+          "value": "gotra:test_a"
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/enteredText",
+          "value": "Example-A"
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false,
+        "reason": "PATERNAL_GOTRA_SAME"
+      }
+    },
+    {
+      "id": "G07",
+      "description": "Case differences cannot manufacture a different canonical identity.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/canonicalCode",
+          "value": "gotra:test_a"
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/enteredText",
+          "value": "EXAMPLE A"
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false,
+        "reason": "PATERNAL_GOTRA_SAME"
+      }
+    },
+    {
+      "id": "G08",
+      "description": "A confirmed non-Arya-Vysya counterpart does not trigger a new blanket same-gotra prohibition.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/communityCode/value",
+          "value": "brahmin"
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/canonicalCode",
+          "value": "gotra:test_a"
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/enteredText",
+          "value": "Example A"
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true,
+        "reason": "GOTRA_RULE_NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "G09",
+      "description": "A pending vocabulary match does not become confirmed through a broker filter.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/confirmationState",
+          "value": "unconfirmed"
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/confirmedAt",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/paternalGotra/confirmationSourceRef",
+          "value": null
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false,
+        "brokerOverrideAllowed": false
+      }
+    },
+    {
+      "id": "G10",
+      "description": "A missing maternal gotra does not fail a confirmed different paternal pair.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/maternalGotra",
+          "value": {
+            "quality": "missing",
+            "value": null
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "G11",
+      "description": "Proposed conservative hold when rule applicability is unknown because counterpart community is missing.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/communityCode",
+          "value": {
+            "quality": "missing",
+            "value": null
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false,
+        "reason": "GOTRA_RULE_APPLICABILITY_UNKNOWN"
+      }
+    },
+    {
+      "id": "G12",
+      "description": "Proposed unknown-applicability policy for an undisclosed community, not an assumed non-Arya classification.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/communityCode",
+          "value": {
+            "quality": "undisclosed",
+            "value": null
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false,
+        "reason": "GOTRA_RULE_APPLICABILITY_UNKNOWN"
+      }
+    },
+    {
+      "id": "P01",
+      "description": "Upper age boundary is inclusive.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/age",
+          "value": {
+            "importance": "must",
+            "minYears": 25,
+            "maxYears": 27
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "P02",
+      "description": "Equal range endpoints are valid.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/age",
+          "value": {
+            "importance": "must",
+            "minYears": 27,
+            "maxYears": 27
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "P03",
+      "description": "Known strict age mismatch blocks.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/age",
+          "value": {
+            "importance": "must",
+            "minYears": 28,
+            "maxYears": 32
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false,
+        "direction": "a_to_b"
+      }
+    },
+    {
+      "id": "P04",
+      "description": "A fits B only if B's independent strict preference also passes.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/age",
+          "value": {
+            "importance": "must",
+            "minYears": 25,
+            "maxYears": 30
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/b/preferences/criteria/age",
+          "value": {
+            "importance": "must",
+            "minYears": 30,
+            "maxYears": 35
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false,
+        "direction": "b_to_a"
+      }
+    },
+    {
+      "id": "P05",
+      "description": "Preferred age mismatch stays reviewable.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/age",
+          "value": {
+            "importance": "preferred",
+            "minYears": 30,
+            "maxYears": 35
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_review",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "P06",
+      "description": "Proposed hold for missing fact needed by a strict age criterion.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/age",
+          "value": {
+            "importance": "must",
+            "minYears": 25,
+            "maxYears": 30
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/ageYears",
+          "value": {
+            "quality": "missing",
+            "value": null
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "P07",
+      "description": "Unknown fact does not fail an explicit Any criterion.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/ageYears",
+          "value": {
+            "quality": "missing",
+            "value": null
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "P08",
+      "description": "Unset preference is reviewable, not a 100% alignment claim.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/age",
+          "value": null
+        }
+      ],
+      "expected": {
+        "state": "needs_review",
+        "canCreate": true,
+        "compatibilityPercentage": null
+      }
+    },
+    {
+      "id": "P09",
+      "description": "Display rounding must not turn 165.10 cm into a pass at 165.00 maximum.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/height",
+          "value": {
+            "importance": "must",
+            "minCm": 150,
+            "maxCm": 165
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "P10",
+      "description": "Exact centimetre upper boundary passes.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/height",
+          "value": {
+            "importance": "must",
+            "minCm": 150,
+            "maxCm": 165.1
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "P11",
+      "description": "Former tobacco use is not Never.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/smoking",
+          "value": {
+            "importance": "must",
+            "acceptedCodes": [
+              "never"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "P12",
+      "description": "Vegan is accepted only if explicitly listed, not by a hidden diet hierarchy.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/diet",
+          "value": {
+            "importance": "must",
+            "acceptedCodes": [
+              "vegetarian"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "P13",
+      "description": "Customer explicitly accepts either diet category.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/diet",
+          "value": {
+            "importance": "must",
+            "acceptedCodes": [
+              "vegetarian",
+              "vegan"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "P14",
+      "description": "Separated does not satisfy an accepted Divorced category.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/maritalStatus/value",
+          "value": "separated"
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/maritalStatus",
+          "value": {
+            "importance": "must",
+            "acceptedCodes": [
+              "divorced"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "P15",
+      "description": "Preferred undisclosed drinking remains unknown and reviewable.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/drinking",
+          "value": {
+            "quality": "undisclosed",
+            "value": null
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/drinking",
+          "value": {
+            "importance": "preferred",
+            "acceptedCodes": [
+              "never"
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_review",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "L01",
+      "description": "Country preference includes a known city inside that country.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/location",
+          "value": {
+            "importance": "must",
+            "acceptedPlaces": [
+              {
+                "level": "country",
+                "countryCode": "US"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "L02",
+      "description": "Same display city name in a different country cannot satisfy city identity.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/currentLocation/value",
+          "value": {
+            "level": "city",
+            "countryCode": "IN",
+            "subdivisionCode": "IN-KA",
+            "cityGeonameId": 201
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/location",
+          "value": {
+            "importance": "must",
+            "acceptedPlaces": [
+              {
+                "level": "city",
+                "countryCode": "US",
+                "subdivisionCode": "US-MA",
+                "cityGeonameId": 101
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "L03",
+      "description": "Proposed hold when only country is known but a strict city fact is needed.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/currentLocation/value",
+          "value": {
+            "level": "country",
+            "countryCode": "US"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/location",
+          "value": {
+            "importance": "must",
+            "acceptedPlaces": [
+              {
+                "level": "city",
+                "countryCode": "US",
+                "subdivisionCode": "US-MA",
+                "cityGeonameId": 101
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "R01",
+      "description": "Explicit willingness to relocate anywhere satisfies a listed destination when currently elsewhere.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/currentLocation/value",
+          "value": {
+            "level": "country",
+            "countryCode": "IN"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/relocation",
+          "value": {
+            "importance": "must",
+            "destination": {
+              "level": "subdivision",
+              "countryCode": "US",
+              "subdivisionCode": "US-MA"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "R02",
+      "description": "Explicit unwillingness to relocate cannot pass for a different destination.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/currentLocation/value",
+          "value": {
+            "level": "country",
+            "countryCode": "IN"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/relocation/value",
+          "value": {
+            "willingness": "no",
+            "destinationScope": "unspecified",
+            "destinations": []
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/relocation",
+          "value": {
+            "importance": "must",
+            "destination": {
+              "level": "subdivision",
+              "countryCode": "US",
+              "subdivisionCode": "US-MA"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "R03",
+      "description": "Proposed hold for conditional relocation; never assume Yes.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/currentLocation/value",
+          "value": {
+            "level": "country",
+            "countryCode": "IN"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/relocation/value",
+          "value": {
+            "willingness": "conditional",
+            "destinationScope": "unspecified",
+            "destinations": []
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/relocation",
+          "value": {
+            "importance": "must",
+            "destination": {
+              "level": "country",
+              "countryCode": "US"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "state": "needs_details",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "R04",
+      "description": "Already residing in the desired destination does not require willingness to move.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/relocation/value",
+          "value": {
+            "willingness": "no",
+            "destinationScope": "unspecified",
+            "destinations": []
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/relocation",
+          "value": {
+            "importance": "must",
+            "destination": {
+              "level": "subdivision",
+              "countryCode": "US",
+              "subdivisionCode": "US-MA"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "S01",
+      "description": "Existing same-agency active pair cannot be created again.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/activePairExists",
+          "value": true
+        }
+      ],
+      "expected": {
+        "state": "already_introduced",
+        "canCreate": false
+      }
+    },
+    {
+      "id": "S02",
+      "description": "Failed authority/readiness/mandate is denied before preference explanations.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/platformEligible",
+          "value": false
+        }
+      ],
+      "expected": {
+        "state": "unavailable",
+        "canCreate": false,
+        "counterpartDataReturned": false,
+        "reasonsReturned": false
+      }
+    },
+    {
+      "id": "G13",
+      "description": "Explicit known Not applicable community does not become a hidden Arya Vysya classification.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/communityCode/value",
+          "value": "not_applicable"
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true,
+        "reason": "GOTRA_RULE_NOT_APPLICABLE"
+      }
+    },
+    {
+      "id": "L04",
+      "description": "An accepted country covers the known current country even if another accepted city cannot be resolved.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/currentLocation/value",
+          "value": {
+            "level": "country",
+            "countryCode": "US"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/location",
+          "value": {
+            "importance": "must",
+            "acceptedPlaces": [
+              {
+                "level": "city",
+                "countryCode": "US",
+                "subdivisionCode": "US-MA",
+                "cityGeonameId": 101
+              },
+              {
+                "level": "country",
+                "countryCode": "US"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "R05",
+      "description": "A candidate willing to move to a specific US city satisfies an accepted broad US destination.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/currentLocation/value",
+          "value": {
+            "level": "country",
+            "countryCode": "IN"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/relocation/value",
+          "value": {
+            "willingness": "yes",
+            "destinationScope": "listed",
+            "destinations": [
+              {
+                "level": "city",
+                "countryCode": "US",
+                "subdivisionCode": "US-MA",
+                "cityGeonameId": 101
+              }
+            ]
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/relocation",
+          "value": {
+            "importance": "must",
+            "destination": {
+              "level": "country",
+              "countryCode": "US"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "state": "within_requirements",
+        "canCreate": true
+      }
+    },
+    {
+      "id": "R06",
+      "description": "Willingness to move only within India does not satisfy a US destination.",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/b/facts/currentLocation/value",
+          "value": {
+            "level": "country",
+            "countryCode": "IN"
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/b/facts/relocation/value",
+          "value": {
+            "willingness": "yes",
+            "destinationScope": "listed",
+            "destinations": [
+              {
+                "level": "country",
+                "countryCode": "IN"
+              }
+            ]
+          }
+        },
+        {
+          "op": "replace",
+          "path": "/a/preferences/criteria/relocation",
+          "value": {
+            "importance": "must",
+            "destination": {
+              "level": "country",
+              "countryCode": "US"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "state": "outside_requirements",
+        "canCreate": false
+      }
+    }
+  ],
+  "normalizationCases": [
+    {
+      "id": "N01",
+      "inputField": "vitals.gotra",
+      "inputValue": "Example A",
+      "expectedTarget": "paternalGotra",
+      "extraPaternalRolePrompt": false
+    },
+    {
+      "id": "N02",
+      "inputField": "astrology.maternal_gotra",
+      "inputValue": "Example A",
+      "expectedTarget": "maternalGotra",
+      "mayFillMissingPaternal": false
+    },
+    {
+      "id": "N03",
+      "inputField": "vitals.height",
+      "inputValue": "5'5\"",
+      "expectedHeightCm": 165.1
+    },
+    {
+      "id": "N04",
+      "inputField": "vitals.height",
+      "inputValue": "tall",
+      "expectedQuality": "unresolved",
+      "expectedValue": null
+    },
+    {
+      "id": "N05",
+      "inputField": "lifestyle.smoking",
+      "inputValue": "Prefer not to say",
+      "expectedQuality": "undisclosed",
+      "expectedValue": null
+    },
+    {
+      "id": "N06",
+      "inputField": "personal.marital_status",
+      "inputValue": "Single",
+      "expectedValue": "never_married"
+    },
+    {
+      "id": "N07",
+      "inputField": "personal.dob",
+      "inputValue": "1996-11-19",
+      "asOfDate": "2026-11-18",
+      "expectedAgeYears": 29
+    },
+    {
+      "id": "N08",
+      "inputField": "personal.dob",
+      "inputValue": "1996-11-19",
+      "asOfDate": "2026-11-19",
+      "expectedAgeYears": 30
+    },
+    {
+      "id": "N09",
+      "inputField": "personal.dob",
+      "inputValue": "2026-02-30",
+      "expectedQuality": "unresolved",
+      "expectedValue": null
+    },
+    {
+      "id": "N10",
+      "inputField": "vitals.gotra",
+      "inputValue": "  EXAMPLE A  ",
+      "expectedEnteredText": "EXAMPLE A",
+      "expectedCanonicalCode": "gotra:test_a"
+    },
+    {
+      "id": "N11",
+      "inputField": "personal.dob",
+      "inputValue": "2000-02-29",
+      "asOfDate": "2026-02-28",
+      "expectedAgeYears": 25
+    },
+    {
+      "id": "N12",
+      "inputField": "personal.dob",
+      "inputValue": "2000-02-29",
+      "asOfDate": "2026-03-01",
+      "expectedAgeYears": 26
+    },
+    {
+      "id": "N13",
+      "inputField": "vitals.gotra",
+      "inputValue": "Example A",
+      "source": "auditable_owner_publication",
+      "expectedMeaning": "paternal",
+      "mayReuseValueConfirmation": true,
+      "extraPaternalRolePrompt": false
+    },
+    {
+      "id": "N14",
+      "inputField": "vitals.gotra",
+      "inputValue": "Example A",
+      "source": "unattributed_import",
+      "expectedMeaning": "paternal",
+      "expectedConfirmationState": "unconfirmed",
+      "extraPaternalRolePrompt": false
+    }
+  ],
+  "invalidWriteCases": [
+    {
+      "id": "V01",
+      "input": {
+        "importance": "must",
+        "minYears": 32,
+        "maxYears": 25
+      },
+      "expected": "reject_invalid_range",
+      "target": "ageCriterion"
+    },
+    {
+      "id": "V02",
+      "input": {
+        "importance": "must",
+        "minYears": 17,
+        "maxYears": 25
+      },
+      "expected": "reject_out_of_range",
+      "target": "ageCriterion"
+    },
+    {
+      "id": "V03",
+      "input": {
+        "importance": "must",
+        "minCm": 150,
+        "maxCm": 165.123
+      },
+      "expected": "reject_precision",
+      "target": "heightCriterion"
+    },
+    {
+      "id": "V04",
+      "input": {
+        "importance": "must",
+        "acceptedCodes": []
+      },
+      "expected": "reject_empty_set",
+      "target": "smokingCriterion"
+    },
+    {
+      "id": "V05",
+      "input": {
+        "importance": "must",
+        "acceptedCodes": [
+          "never",
+          "never"
+        ]
+      },
+      "expected": "reject_duplicates",
+      "target": "smokingCriterion"
+    },
+    {
+      "id": "V06",
+      "input": {
+        "importance": "must",
+        "acceptedCodes": [
+          "invented_code"
+        ]
+      },
+      "expected": "reject_unknown_code",
+      "target": "smokingCriterion"
+    },
+    {
+      "id": "V07",
+      "input": {
+        "importance": "any",
+        "minYears": 25,
+        "maxYears": 30
+      },
+      "expected": "reject_inactive_constraint",
+      "target": "ageCriterion"
+    },
+    {
+      "id": "V08",
+      "input": {
+        "level": "subdivision",
+        "countryCode": "US",
+        "subdivisionCode": "IN-KA"
+      },
+      "expected": "reject_location_hierarchy",
+      "target": "place"
+    },
+    {
+      "id": "V09",
+      "input": {
+        "level": "city",
+        "countryCode": "IN",
+        "subdivisionCode": "IN-KA",
+        "cityGeonameId": 101
+      },
+      "expected": "reject_city_parent_mismatch",
+      "target": "place"
+    },
+    {
+      "id": "V10",
+      "input": {
+        "confirmedBy": "broker",
+        "confirmedAt": "2026-11-18T10:00:00Z"
+      },
+      "expected": "reject_server_metadata_in_customer_body",
+      "target": "activationCommandBody"
+    },
+    {
+      "id": "V11",
+      "input": {
+        "mustDiffer": false
+      },
+      "expected": "reject_unknown_rule_override",
+      "target": "activationCommandBody"
+    },
+    {
+      "id": "V12",
+      "input": {
+        "importance": "must",
+        "minYears": 25
+      },
+      "expected": "reject_missing_bound",
+      "target": "ageCriterion"
+    },
+    {
+      "id": "V13",
+      "input": {
+        "criteria": {
+          "age": {
+            "importance": "any"
+          }
+        }
+      },
+      "expected": "reject_partial_replacement",
+      "target": "preferencesReplacement"
+    }
+  ],
+  "creationCases": [
+    {
+      "id": "C01",
+      "condition": "Counterpart publication changed since shortlist",
+      "expected": "reject_stale_refresh",
+      "mustReevaluate": true
+    },
+    {
+      "id": "C02",
+      "condition": "Either preference revision changed since shortlist",
+      "expected": "reject_stale_refresh",
+      "mustReevaluate": true
+    },
+    {
+      "id": "C03",
+      "condition": "Gotra vocabulary merged aliases since shortlist",
+      "expected": "reject_stale_refresh",
+      "mustReevaluate": true
+    },
+    {
+      "id": "C04",
+      "condition": "Birthday changes strict age result before creation",
+      "expected": "recheck_current_date_and_enforce_new_result"
+    },
+    {
+      "id": "C05",
+      "condition": "Two employees create reversed pair concurrently",
+      "expected": "one_active_pair_with_retry_safe_resolution"
+    },
+    {
+      "id": "C06",
+      "condition": "Broker widens a temporary filter despite a stored Must have mismatch",
+      "expected": "block_by_saved_preference"
+    },
+    {
+      "id": "C07",
+      "condition": "Old client directly calls existing creation route for same confirmed paternal gotra",
+      "expected": "block_by_same_server_gotra_rule"
+    },
+    {
+      "id": "C08",
+      "condition": "Either mandate pauses after shortlist",
+      "expected": "deny_without_contact_unlock"
+    },
+    {
+      "id": "C09",
+      "condition": "Customer fact correction after an existing Introduction",
+      "expected": "new_evaluations_refresh_existing_pinned_grant_not_silently_rewritten"
+    },
+    {
+      "id": "C10",
+      "condition": "Foreign-agency relationship reference or cursor supplied",
+      "expected": "deny_without_identity_or_count_leakage"
+    }
+  ],
+  "invalidWriteInterpretation": "Each input is a fragment validated at its named target, not a standalone API request."
+}

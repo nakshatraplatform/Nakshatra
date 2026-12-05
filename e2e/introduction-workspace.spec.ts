@@ -41,3 +41,24 @@ test("signed-out visitors cannot open broker Introduction pages", async ({ page 
   await expect(page).toHaveURL(/\/login\?redirect=%2Fbrokerdesk/);
   await expect(page.getByRole("button", { name: "Copy link" })).toHaveCount(0);
 });
+
+test("a signed-out preview crawler receives a generic description and a private Introduction image", async ({ request }) => {
+  const href = "/introductions/bir_" + "a".repeat(32);
+  const page = await request.get(href, { headers: { "User-Agent": "facebookexternalhit/1.1" } });
+  expect(page.ok()).toBe(true);
+  const html = await page.text();
+  expect(html).toContain('property="og:title" content="Private marriage introduction"');
+  expect(html).toContain(href + "/share-image");
+  expect(html).not.toMatch(/Family fixture customer|02108|Protected Contact/);
+
+  const image = await request.get(href + "/share-image");
+  const generic = await request.get("/introductions/bir_" + "b".repeat(32) + "/share-image");
+  expect(image.ok()).toBe(true);
+  expect(image.headers()["content-type"]).toMatch(/^image\/png/);
+  expect(image.headers()["cache-control"]).toContain("no-store");
+  expect(generic.ok()).toBe(true);
+  const pixels = await image.body();
+  expect(pixels.readUInt32BE(16)).toBe(1200);
+  expect(pixels.readUInt32BE(20)).toBe(630);
+  expect(pixels.equals(await generic.body())).toBe(false);
+});

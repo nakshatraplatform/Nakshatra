@@ -22,7 +22,7 @@ import {
   Send,
   ChevronRight,
 } from "lucide-react";
-import { customers, customerByRef, canCreate, team } from "../lib/sample-data";
+import { customers, customerByRef, canCreate, team, familyNotesFor, demoCustomerRef, familyPreviewSideFor } from "../lib/sample-data";
 import {
   Badge,
   Button,
@@ -37,6 +37,8 @@ import {
   labels,
 } from "./ui";
 import { screenLink } from "../lib/navigation";
+import { demoAgency } from "../lib/demo-config";
+import { optionLabel, rashiOptions } from "../lib/broker-filters.mjs";
 
 export function CustomerCard({ customer, longName = false }) {
   const available = customer.readiness === "ready";
@@ -50,7 +52,7 @@ export function CustomerCard({ customer, longName = false }) {
             <Icon as={LockKeyhole} className="mx-auto mb-2 text-muted" />
             <p className="text-sm text-muted">
               {customer.readiness === "paused"
-                ? "Portfolio access paused"
+                ? "Profile access paused"
                 : "Awaiting customer consent"}
             </p>
           </div>
@@ -73,7 +75,7 @@ export function CustomerCard({ customer, longName = false }) {
         <p className="mt-2 text-sm leading-relaxed text-muted">
           {customer.readiness === "paused"
             ? "The customer controls when representation resumes."
-            : "The customer accepts your invitation and publishes their portfolio."}
+            : "The customer accepts your invitation and publishes their profile."}
         </p>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-structure pt-4 text-xs text-muted">
@@ -100,7 +102,6 @@ export function Customers({
   setQuery,
   params,
   changeParam,
-  openModal,
   invited,
 }) {
   const [view, setView] = useState("cards");
@@ -122,7 +123,7 @@ export function Customers({
         {role === "Admin" && (
           <Button
             variant="primary"
-            onClick={(event) => openModal({ type: "invite" }, event)}
+            href={screenLink("onboarding")}
           >
             <Icon as={Plus} />
             Invite customer
@@ -134,7 +135,7 @@ export function Customers({
           role="status"
           className="mb-4 rounded-xl border border-sand bg-sand/20 p-4"
         >
-          Sample invitation prepared · Awaiting acceptance · Expires in 7 days
+          Sample invitation prepared · Continue the customer setup preview · No email sent
         </div>
       )}
       <div className="mb-6 flex flex-wrap items-end gap-4">
@@ -165,6 +166,7 @@ export function Customers({
           >
             <option value="all">All customers</option>
             <option value="ready">Ready</option>
+            <option value="missing">Needs completion</option>
             <option value="paused">Paused</option>
             <option value="invited">Invited</option>
           </select>
@@ -213,7 +215,7 @@ export function Customers({
         </p>
         <span className="flex items-center gap-2 text-xs text-muted">
           <Icon as={ShieldCheck} className="h-4 w-4" />
-          Customer-owned VivIntro portfolios
+          Customer-owned VivIntro profiles
         </span>
       </div>
       <StateView
@@ -222,12 +224,12 @@ export function Customers({
         empty={
           <Empty
             title="Your customer book starts here"
-            description="Invite a customer to connect their VivIntro portfolio with your agency."
+            description="Invite a customer to connect their VivIntro profile with your agency."
             action={
               role === "Admin" ? (
                 <Button
                   variant="primary"
-                  onClick={(event) => openModal({ type: "invite" }, event)}
+                  href={screenLink("onboarding")}
                 >
                   Invite customer
                 </Button>
@@ -306,7 +308,6 @@ export function Today({
   introductions,
   sampleState,
   setSampleState,
-  openModal,
 }) {
   const responses = introductions.filter((intro) => !intro.reviewed);
   const open = introductions.filter((intro) =>
@@ -315,7 +316,7 @@ export function Today({
   return (
     <>
       <PageHeading
-        eyebrow="Today · Tuesday, 13 October"
+        eyebrow={`Today · ${demoAgency.clock} · fixed demo clock`}
         title="A little clarity for your day"
         description="Pick up the conversations and Introductions that need your attention."
       >
@@ -336,7 +337,7 @@ export function Today({
             { label: "Open Introductions", value: open.length },
             { label: "Responses to review", value: responses.length },
             {
-              label: "Mutual interest",
+              label: "Both interested",
               value: introductions.filter((intro) => intro.state === "mutual")
                 .length,
             },
@@ -406,7 +407,7 @@ export function Today({
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">
                         {intro.state === "created"
-                          ? "Ready to share with both sides"
+                          ? "Activation needs retry"
                           : "Waiting for a customer"}
                       </p>
                       <p className="mt-1 break-words text-sm text-muted">
@@ -439,7 +440,7 @@ export function Today({
               <div>
                 <p className="font-medium">Aditi Rao</p>
                 <p className="mt-1 text-sm text-muted">
-                  Published portfolio update
+                  Published profile update
                 </p>
               </div>
             </div>
@@ -453,12 +454,12 @@ export function Today({
             <div className="mt-6 rounded-xl bg-sand/20 p-4">
               <p className="font-medium">A simple way to begin</p>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Invite a customer, let them publish their portfolio, then review
+                Invite a customer, let them publish their profile, then review
                 a pair before creating an Introduction.
               </p>
               {role === "Admin" && (
                 <Button
-                  onClick={(event) => openModal({ type: "invite" }, event)}
+                  href={screenLink("onboarding")}
                   className="mt-4"
                 >
                   Invite customer
@@ -500,7 +501,15 @@ export function ProfileSections({ customer }) {
         <summary className="min-h-12 font-medium">Astrology</summary>
         <dl className="mt-2 grid grid-cols-2 gap-4 leading-tight">
           <div>
-            <dt className="text-xs text-muted">Gotra</dt>
+            <dt className="text-xs text-muted">Rashi</dt>
+            <dd className="mt-1 font-medium">{optionLabel(rashiOptions, customer.rashi)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Nakshatra</dt>
+            <dd className="mt-1 font-medium">{customer.nakshatra || "Not provided"}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Paternal gotra</dt>
             <dd className="mt-1 font-medium">{customer.gotra}</dd>
           </div>
           <div>
@@ -510,7 +519,7 @@ export function ProfileSections({ customer }) {
         </dl>
         <p className="mt-4 text-xs leading-relaxed text-muted">
           Published horoscope attachment appears here when permitted. Exact
-          birth time is excluded from Broker Standard.
+          birth time is excluded from Profile preview.
         </p>
       </details>
     </div>
@@ -522,29 +531,29 @@ export function CustomerDetail({
   role,
   introductions,
   openModal,
-  familyProposals = {},
 }) {
   const available = customer.readiness === "ready";
   const history = introductions.filter((intro) =>
     [intro.a, intro.b].includes(customer.ref),
   );
-  const familyViewers = [
-    ...(customer.familyViewers || []),
-    ...(familyProposals[customer.ref] || []),
-  ];
+  const familyViewers = customer.familyViewers || [];
   const activeFamilyCount = familyViewers.filter(
     (viewer) => viewer.status === "active",
   ).length;
   return (
     <>
       <BackLink href={screenLink("customers")}>Customer book</BackLink>
+      {customer.ref === demoCustomerRef && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand bg-sand/20 p-4">
+        <p className="max-w-2xl text-sm leading-relaxed">Rahul’s public profile is used with permission. Mandate, publication version and readiness here are local demo states; private fields are not copied.</p>
+        <Button href={screenLink("onboarding")}>{available ? "Review demo setup" : "Continue Rahul’s setup"}</Button>
+      </div>}
       <PageHeading
-        eyebrow="Customer portfolio"
+        eyebrow="Customer profile"
         title={customer.name}
         description={
           available
-            ? "A customer-owned portfolio, with your agency’s representation and history alongside it."
-            : "This customer’s portfolio is currently unavailable to your agency."
+            ? "A customer-owned profile, with your agency’s representation and history alongside it."
+            : "This customer’s profile is currently unavailable to your agency."
         }
       >
         {available && canCreate(role) && (
@@ -552,7 +561,7 @@ export function CustomerDetail({
             variant="primary"
             href={screenLink("matches", { customer: customer.ref })}
           >
-            Find matches
+            Find profiles
             <Icon as={HeartHandshake} />
           </Button>
         )}
@@ -564,7 +573,7 @@ export function CustomerDetail({
           ) : (
             <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-structure/50">
               <Icon as={LockKeyhole} />
-              <span className="ml-2 text-muted">Portfolio unavailable</span>
+              <span className="ml-2 text-muted">Profile unavailable</span>
             </div>
           )}
           <div className="mt-4">
@@ -598,7 +607,7 @@ export function CustomerDetail({
             {available ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {[
-                  "Active mandate",
+                  "Permission to share is active",
                   `Published version ${customer.version}`,
                   "Liveness complete",
                   "Staff assignment allowed",
@@ -616,7 +625,7 @@ export function CustomerDetail({
               <div className="rounded-xl border border-sand bg-sand/20 p-4 text-sm leading-relaxed">
                 {customer.readiness === "paused"
                   ? "Representation is paused by the customer. Profile viewing and new Introductions are unavailable."
-                  : "Waiting for the customer to accept the invitation and publish their portfolio. Their consent cannot be completed by your team."}
+                  : "Waiting for the customer to accept the invitation and publish their profile. Their consent cannot be completed by your team."}
               </div>
             )}
           </Panel>
@@ -639,40 +648,11 @@ export function CustomerDetail({
                     : "V3 consent needed"}
                 </Badge>
               </div>
-              {familyViewers.length === 0 ? (
-                <div className="mt-4 rounded-xl border border-dashed border-structure p-4 text-sm text-muted">
-                  No family viewers are active. This does not prevent the
-                  candidate from receiving or responding to an Introduction.
-                </div>
-              ) : (
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {familyViewers.map((viewer, index) => (
-                    <div
-                      key={`${viewer.name}-${index}`}
-                      className="rounded-xl border border-structure p-4"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="font-medium">{viewer.name}</p>
-                          <p className="mt-1 text-xs text-muted">
-                            {viewer.relationship}
-                            {viewer.primary ? " · Primary contact" : ""}
-                          </p>
-                        </div>
-                        <Badge
-                          state={viewer.status === "active" ? "ready" : "waiting"}
-                        >
-                          {viewer.status === "active"
-                            ? "Active"
-                            : viewer.status === "awaiting-google"
-                              ? "Awaiting Google"
-                              : "Candidate approval needed"}
-                        </Badge>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <p className="mt-4 rounded-xl border border-structure p-4 text-sm leading-relaxed text-muted">
+                {activeFamilyCount} active family viewer(s). The candidate manages
+                their private roster. Proposal history, identities and individual
+                invitation status are not shown in the broker workspace.
+              </p>
               {role !== "Viewer" && activeFamilyCount < 3 && (
                 <Button
                   className="mt-4"
@@ -691,8 +671,8 @@ export function CustomerDetail({
                 </Button>
               )}
               <p className="mt-4 text-xs leading-relaxed text-muted">
-                Names and setup status are shown only to finish this agency’s
-                onboarding. Other brokers and their activity remain invisible.
+                Submitting a proposal gives a generic acknowledgement. It does
+                not confirm whether that person is already on the roster.
               </p>
             </Panel>
           )}
@@ -701,7 +681,7 @@ export function CustomerDetail({
               <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display text-lg font-semibold">
-                    Broker Standard Profile
+                    Profile preview
                   </h2>
                   <p className="mt-2 text-sm text-muted">
                     Read what matters first. Expand a section for the details.
@@ -727,7 +707,7 @@ export function CustomerDetail({
               <ProfileSections customer={customer} />
               <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted">
                 <Icon as={LockKeyhole} className="h-4 w-4" />
-                Protected Contact, financial information and owner-private notes
+                contact details, financial information and owner-private notes
                 are absent from your broker view.
               </p>
             </Panel>
@@ -775,7 +755,7 @@ export function CustomerDetail({
                     type: "info",
                     title: "Ask the customer to clarify",
                     message:
-                      "Your team can flag a portfolio update for clarification. The customer edits and publishes their own portfolio. This preview does not send a message or change the published information.",
+                      "Your team can flag a profile update for clarification. The customer edits and publishes their own profile. This preview does not send a message or change the published information.",
                   },
                   event,
                 )
@@ -828,7 +808,7 @@ export function Introductions({
         {[
           ["all", "All"],
           ["open", "Open"],
-          ["mutual", "Mutual interest"],
+          ["mutual", "Both interested"],
           ["closed", "Closed"],
         ].map(([value, label]) => (
           <Button
@@ -896,7 +876,7 @@ export function Introductions({
                 <div>
                   <p className="text-xs text-muted">
                     {intro.completeUntil
-                      ? "Complete access until"
+                      ? "Full profile access until"
                       : "Response deadline"}
                   </p>
                   <p className="mt-1 text-sm font-medium">
@@ -912,12 +892,15 @@ export function Introductions({
   );
 }
 
-export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
+export function IntroductionDetail({ intro, role, openModal, markReviewed, retryActivation }) {
   const a = customerByRef(intro.a);
   const b = customerByRef(intro.b);
   const active =
     ["created", "shared", "mutual"].includes(intro.state) ||
     (intro.state === "declined" && intro.responseOpen !== false);
+  const needsShare = ["a", "b"].some(side =>
+    intro.responses[side] === "waiting" && intro.shareStates?.[side]?.state !== "confirmed",
+  );
   const shareLabels = {
     "not-shared": "Not shared",
     initiated: "Share initiated",
@@ -940,9 +923,21 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
       >
         <Badge state={intro.state} />
       </PageHeading>
+      {intro.state === "created" ? (
+        <Panel className="mb-6">
+          <h2 className="font-display text-lg font-semibold">Activation needs retry</h2>
+          <p className="mt-2 text-sm text-muted">The Introduction is saved. Candidate access and email notices are waiting for activation.</p>
+          {canCreate(role) && <Button variant="primary" className="mt-4" onClick={retryActivation}>Retry activation</Button>}
+        </Panel>
+      ) : intro.state === "shared" && intro.noticesQueued && (
+        <div className="mb-6 rounded-xl border border-sage bg-sage/20 p-4 text-sm">
+          <p className="font-medium">Two email notices queued in this demo.</p>
+          <p className="mt-1 text-muted">Both candidates can open the Introduction in VivIntro.</p>
+        </div>
+      )}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <Panel>
-          <div className="grid grid-cols-2 gap-4">
+          <div aria-label="Customer decisions" className="grid grid-cols-2 gap-4">
             {[a, b].map((customer, index) => (
               <div key={customer.ref}>
                 <Portrait customer={customer} />
@@ -956,7 +951,7 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
                   <Badge state={intro.responses[index === 0 ? "a" : "b"]} />
                 </div>
                 <p className="mt-2 text-xs text-muted">
-                  Pinned version {intro.versions[index === 0 ? "a" : "b"]}
+                  Profile version {intro.versions[index === 0 ? "a" : "b"]}
                 </p>
                 <p className="mt-2 text-xs text-muted">
                   {(customer.familyViewers || []).filter(
@@ -970,19 +965,19 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
             <p className="flex items-center gap-2 font-medium">
               <Icon as={LockKeyhole} />
               {intro.state === "mutual"
-                ? "Complete access is active for both customers"
+                ? "Full profile access is active for both customers"
                 : !active
                   ? "Customer access has ended"
-                  : "Protected Contact stays hidden"}
+                  : "Contact details stay hidden"}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               {intro.state === "mutual"
-                ? `Both confirmed Interested. They and the family viewers frozen for this Introduction can view the opposite pinned Complete Portfolio until ${intro.completeUntil}. Your broker view does not include contact details.`
+                ? `Both confirmed Interested. They and the family members authorized for this Introduction can view the other person’s Full profile until ${intro.completeUntil}. Your broker view does not include contact details.`
                 : !active
                   ? "No active customer access remains on this Introduction. Recorded responses stay in its history."
                   : intro.state === "created"
-                    ? "After that side is shared, the signed-in customer sees the opposite Broker Standard. Complete access starts only after both confirm Interested."
-                    : "Each person sees Broker Standard. Reciprocal Complete access starts only after both confirm Interested."}
+                    ? "Both families can open Profile preview after activation. Full profile access starts after both confirm Interested with consent."
+                    : "Each person sees Profile preview. Reciprocal Full profile access starts only after both confirm Interested."}
             </p>
           </div>
         </Panel>
@@ -1004,13 +999,13 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
                   at: null,
                 };
                 return (
-                  <div key={side} className="rounded-xl border border-structure p-4">
+                  <section key={side} aria-label={`${customer.name} sharing`} className="rounded-xl border border-structure p-4">
                     <p className="font-medium">{customer.name}</p>
                     <p className="mt-1 text-xs text-muted">
                       {shareLabels[share.state] || "Not shared"}
                       {share.at ? ` · ${share.at}` : ""}
                     </p>
-                    {active && canCreate(role) && (
+                    {active && intro.state !== "created" && canCreate(role) && (
                       <Button
                         className="mt-4 w-full"
                         variant={share.state === "not-shared" ? "primary" : "secondary"}
@@ -1029,7 +1024,7 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
                         {share.state === "not-shared" ? "Share on WhatsApp" : "Sharing actions"}
                       </Button>
                     )}
-                  </div>
+                  </section>
                 );
               })}
             </div>
@@ -1040,18 +1035,36 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
             </h2>
             <p className="text-sm leading-relaxed text-muted">
               {intro.state === "created"
-                ? "The Introduction is saved. Share separately with each customer’s existing family group."
+                ? "Retry activation before sharing with either family."
                 : intro.state === "mutual"
-                  ? "Continue your usual conversations with both customers. Mutual interest keeps you involved; it does not mean a marriage outcome is confirmed."
+                  ? "Continue your usual conversations with both customers. Both interested keeps you involved; it does not mean a marriage outcome is confirmed."
                   : intro.state === "shared"
-                    ? `Follow up with ${intro.responses.a === "waiting" ? a.name.split(" ")[0] : b.name.split(" ")[0]}. Their decision must be submitted by them in VivIntro.`
+                    ? needsShare
+                      ? "Share the link with each family that is still waiting for it."
+                      : "Follow up with any family that has yet to respond. Record their decision when you hear from them."
                     : intro.state === "declined" && active
-                      ? "One customer declined. The other may still record their independent response until the deadline; Complete access will not open for this pair."
+                      ? "One customer declined. The other may still record their independent response until the deadline; Full profile access will not open for this pair."
                       : "This Introduction is closed. Review the history before considering a new pair."}
             </p>
             <p className="mt-4 text-xs text-muted">
               Broker responsible · {intro.creator}
             </p>
+            <h3 className="mt-5 font-semibold">Record a decision</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Record the final decision from the candidate or a parent they
+              authorized. They will not need to confirm it again in the app.
+            </p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              {["a", "b"].map((side) => (
+                <Button key={side} variant="primary" disabled={
+                  !canCreate(role) || !["shared", "declined"].includes(intro.state) ||
+                  intro.responseOpen === false || intro.responses[side] !== "waiting"
+                } onClick={(event) => openModal({ type: "recordResponse", side }, event)}>
+                  Record {customerByRef(intro[side]).name.split(" ")[0]}’s decision
+                  <Icon as={ArrowRight} />
+                </Button>
+              ))}
+            </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {!intro.reviewed && role !== "Viewer" && (
                 <Button onClick={markReviewed}>
@@ -1093,7 +1106,8 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
                         Reported by {update.source} through {update.channel} · {update.at}
                       </p>
                     )}
-                    {active && role !== "Viewer" && (
+                    {update?.comment && <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted">Private note · {update.comment}</p>}
+                    {["shared", "declined"].includes(intro.state) && intro.responseOpen !== false && role !== "Viewer" && (
                       <Button
                         className="mt-4 w-full"
                         onClick={(event) =>
@@ -1108,7 +1122,7 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
                         }
                       >
                         <Icon as={MessageCircle} />
-                        {update ? "Update family report" : "Record family update"}
+                        {update ? "Add family note" : "Record family update"}
                       </Button>
                     )}
                   </div>
@@ -1116,7 +1130,8 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
               })}
             </div>
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              Candidate decisions remain separate, immutable and authoritative.
+              Informal family reports never submit a decision. Use Record decision
+              for an explicit candidate or authorized-parent response.
             </p>
           </Panel>
           <Panel>
@@ -1129,7 +1144,7 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
                 <dd className="mt-2 font-medium">{intro.deadline}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">30-day Complete access</dt>
+                <dt className="text-xs text-muted">30-day Full profile access</dt>
                 <dd className="mt-2 font-medium">
                   {intro.completeUntil ||
                     (intro.state === "revoked" &&
@@ -1141,7 +1156,7 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
               </div>
             </dl>
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              After mutual interest, Complete access can continue beyond the
+              After mutual interest, Full profile access can continue beyond the
               response deadline. Revocation ends access earlier.
             </p>
           </Panel>
@@ -1178,21 +1193,21 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
                 </li>
               ) : null;
             })}
-            {["a", "b"].map((side) => {
-              const update = intro.familyUpdates?.[side];
-              return update ? (
-                <li key={`family-${side}`} className="flex gap-4">
+            {familyNotesFor(intro).map((update, index) => {
+              return (
+                <li key={`family-${index}`} className="flex gap-4">
                   <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-navy" />
                   <div>
                     <p className="font-medium">
-                      Family update for {customerByRef(intro[side]).name}
+                      Family update for {customerByRef(intro[update.side]).name}
                     </p>
                     <p className="mt-1 text-xs text-muted">
                       {familyUpdateLabels[update.status] || update.status} · Not a candidate response
                     </p>
+                    {update.comment && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">Private note · {update.comment}</p>}
                   </div>
                 </li>
-              ) : null;
+              );
             })}
             {(intro.responseOrder || ["a", "b"])
               .filter((side) => intro.responses[side] !== "waiting")
@@ -1205,18 +1220,20 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
                       {labels[intro.responses[side]]}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      {intro.responses[side] === "interested"
-                        ? "Reciprocal disclosure consequence confirmed"
-                        : "Customer decision recorded"}
+                      {intro.responseRecords?.[side]
+                        ? `${intro.responseRecords[side].recordedBy} · ${intro.responseRecords[side].source} · ${intro.responseRecords[side].channel}`
+                        : "Candidate decision recorded"}
                     </p>
+                    {intro.candidateComments?.[side] && <p className="mt-2 whitespace-pre-wrap break-words text-sm">Customer comment · {intro.candidateComments[side]}</p>}
+                    {intro.responseRecords?.[side]?.comment && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">Private note · {intro.responseRecords[side].comment}</p>}
                   </div>
                 </li>
               ))}
             {intro.state === "mutual" && (
               <li className="rounded-lg bg-sage/30 p-4">
-                <p className="font-medium">Mutual interest confirmed</p>
+                <p className="font-medium">Both are interested</p>
                 <p className="mt-1 text-xs text-muted">
-                  30-day reciprocal Complete access began
+                  30-day reciprocal Full profile access began
                 </p>
               </li>
             )}
@@ -1229,33 +1246,15 @@ export function IntroductionDetail({ intro, role, openModal, markReviewed }) {
         </Panel>
         <Panel>
           <h2 className="mb-4 font-display text-lg font-semibold">
-            Candidate response simulator
+            Access and review
           </h2>
           <p className="mb-4 rounded-xl border border-sand bg-sand/20 p-4 text-sm leading-relaxed">
-            Prototype only. These controls simulate a response arriving from a
-            separate authenticated candidate session. They must never appear
-            as broker actions in production.
+            Preview what the candidate and family can see. These are fictional
+            review sessions, separate from the broker’s permissions.
           </p>
-          <div className="flex flex-wrap gap-2">
-            {["a", "b"].map((side) => (
-              <Button
-                key={side}
-                disabled={
-                  !["shared", "declined"].includes(intro.state) ||
-                  intro.responseOpen === false ||
-                  intro.responses[side] !== "waiting" ||
-                  !intro.shareStates?.[side] ||
-                  intro.shareStates[side].state === "not-shared"
-                }
-                onClick={(event) =>
-                  openModal({ type: "response", side }, event)
-                }
-              >
-                Simulate {customerByRef(intro[side]).name.split(" ")[0]}’s
-                response
-                <Icon as={ArrowRight} />
-              </Button>
-            ))}
+          <div className="mt-6 grid gap-2 sm:grid-cols-2">
+            <Button href={screenLink("candidate", { intro: intro.ref, side: "a" })}>Preview candidate view</Button>
+            <Button href={screenLink("family", { intro: intro.ref, side: familyPreviewSideFor(intro) })}>Preview family view</Button>
           </div>
           {active && canCreate(role) && (
             <Button
@@ -1324,7 +1323,7 @@ export function Team({ role, openModal, visibleCustomers }) {
                 ? "Reviews assigned customers and helps with follow-up. Introduction creation is unavailable."
                 : member.role === "Owner"
                   ? "Manages the agency, team and access."
-                  : "Reviews assigned portfolios and creates Introductions."}
+                  : "Reviews assigned profiles and creates Introductions."}
             </p>
             {role === "Admin" && (
               <Button
@@ -1366,7 +1365,7 @@ export function Settings({ role }) {
           <dl className="mt-6 space-y-4">
             <div>
               <dt className="text-xs text-muted">Business</dt>
-              <dd className="mt-1 font-medium">Saathi Matchmakers</dd>
+              <dd className="mt-1 font-medium">{demoAgency.name}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Current view</dt>
@@ -1399,7 +1398,7 @@ export function Settings({ role }) {
               <dd className="mt-1 font-medium">7 days</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted">Fresh mandate on renewal</dt>
+              <dt className="text-xs text-muted">Renew permission to share</dt>
               <dd className="mt-1 font-medium">1 year</dd>
             </div>
             <div>
@@ -1421,13 +1420,13 @@ export function Settings({ role }) {
             Matching policy preview
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            Gotra, Manglik, missing information, preferences and overrides need
-            an approved policy before production implementation. Sample card
-            checks illustrate the proposed experience.
+            Use Gender, Height range, Current location, Highest qualification,
+            Rashi and Nakshatra to find profiles. Gotra is shown as information;
+            the customers choose whether to continue and can leave a comment.
           </p>
           <p className="mt-4 text-xs leading-relaxed text-muted">
             Liveness means a live person completed a check. It does not certify
-            age, legal identity or the truth of their portfolio.
+            age, legal identity or the truth of their profile.
           </p>
         </Panel>
       </div>

@@ -207,7 +207,7 @@ function PracticeStep({ defaults, pending, onBack, onSubmit }: { defaults: NonNu
     <StepHeading icon={<Building2 />} eyebrow="Your service" title="How does your practice operate?" body="A short, factual description helps us review the business without making setup complicated." />
     <div className="brokerdesk-field-grid">
       <Field label="Service cities or regions" name="serviceRegions" defaultValue={defaults.serviceRegions.join(", ")} placeholder="Bengaluru, Mysuru" hint="Separate locations with commas." required wide />
-      <Field label="Operating since" name="operatingSinceYear" type="number" defaultValue={defaults.operatingSinceYear?.toString() || ""} min="1800" max={new Date().getFullYear().toString()} required />
+      <Field label="Operating since" name="operatingSinceYear" type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} defaultValue={defaults.operatingSinceYear?.toString() || ""} onInput={(event) => { event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "").slice(0, 4); }} required />
       <Field label="Business website" name="website" type="url" defaultValue={defaults.website || ""} placeholder="https://example.com" optional />
       <label className="brokerdesk-field is-wide"><span>Why are you authorized to represent this business?</span><textarea name="authorityContext" defaultValue={defaults.authorityContext || ""} minLength={10} maxLength={1000} required rows={5} /><small>For example: “I am the owner and manage customer relationships.”</small></label>
     </div>

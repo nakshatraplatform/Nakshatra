@@ -2,6 +2,24 @@
   "version": 1,
   "endpoints": [
     {
+      "id": "brokerdesk.customer.profile.discovery",
+      "method": "GET",
+      "path": "/api/v1/brokerdesk/workspaces/[workspaceRef]/customers/[relationshipRef]/profiles",
+      "inputSchema": "discoveryPath / discoveryQuery / brokerCustomerRelationshipRefSchema",
+      "outputSchema": "discoveryResult or authorized image",
+      "capability": "introductions.create",
+      "rateLimitAction": "brokerdesk_introduction_read",
+      "status": "active",
+      "owner": "broker-introductions",
+      "audience": "broker_member",
+      "authentication": "live_session",
+      "resourceScope": "assigned_customer",
+      "dataClass": "confidential",
+      "idempotency": "not_applicable",
+      "stepUp": "not_required",
+      "auditEvent": null
+    },
+    {
       "id": "brokerdesk.introduction.actions.list",
       "method": "GET",
       "path": "/api/v1/brokerdesk/workspaces/[workspaceRef]/introduction-actions",

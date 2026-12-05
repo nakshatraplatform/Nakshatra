@@ -1,6 +1,6 @@
 # VivIntroDesk document map
 
-Last reconciled: 7 November 2026
+Last reconciled: 29 November 2026 (broker-filter scope and targeted B2C form review at main `7e31f49`)
 
 This map tells contributors and agents which VivIntroDesk documents are current
 contracts and which are retained only for history. Do not combine incompatible
@@ -25,11 +25,51 @@ rules from multiple generations of the design.
    [`NAK-204`](./engineering-loop/features/nak-204-introduction-action-workspace.md),
    [`NAK-205`](./engineering-loop/features/nak-205-broker-recorded-responses.md),
    [`NAK-206`](./engineering-loop/features/nak-206-frozen-family-introduction-access.md),
+   [`NAK-207`](./engineering-loop/features/nak-207-brokerdesk-pilot-hardening.md),
    or [`NAK-208`](./engineering-loop/features/nak-208-vivintrodesk-ui-wireframes.md).
 4. Current source, migrations, and tests. Documentation never overrides the
    implemented security boundary silently; reconcile any mismatch explicitly.
 
 ## Current supporting documents
+
+- [`VIVINTRODESK_PRODUCT_AND_DELIVERY_PLAN.md`](./VIVINTRODESK_PRODUCT_AND_DELIVERY_PLAN.md)
+  is the shared B2B vision and story handoff for the product owner and the
+  collaborator who built B2C. It separates the broker demo from delivery,
+  records the 28 November fetched-main baseline versus local/planned work,
+  classifies BD-01–24 as 12 implemented, 6 refinement, 4 pending and 2 deferred
+  after the scope reduction (not new runtime work), with acceptance expectations and dependency-aware
+  milestones, unassigned work packages and B2C protection boundaries. Assign
+  stories together after review;
+  it does not replace the authoritative MVP contract or prove live readiness.
+
+- [`vivintrodesk-broker-poc-brief.md`](./vivintrodesk-broker-poc-brief.md)
+  contains the presenter script, simulated matching scenarios, and feedback
+  checklist for the VivIntro Matchmaking Centre demo.
+
+- [`vivintrodesk-matching-criteria-contract.md`](./vivintrodesk-matching-criteria-contract.md)
+  is the current 29 November broker-filter contract and targeted form review.
+  Reuses gender, height, location, education, Rashi and Nakshatra;
+  no default gotra blocking or new reciprocal Must have engine for V1. Current
+  mandatory form checks remain; recommended/optional answers may be blank.
+- [Introduction workflow wireframe](../design/brokerdesk/vivintrodesk-introduction-workflow-wireframe.md)
+  records the first implementation slice, including activation recovery and
+  separate actions for both families.
+- [Family sharing and follow-up](./vivintrodesk-family-sharing-and-aisensy-plan.md)
+  records manual WhatsApp group selection, the agency-branded preview, and
+  the planned notification timing for Create Introduction.
+- [Published broker profile discovery](./engineering-loop/features/broker-published-profile-discovery.md)
+  documents the broker screen, database filters, photo authorization, and WhatsApp preview.
+- [`vivintrodesk-matching-fields-v1.md`](./vivintrodesk-matching-fields-v1.md)
+  and [77 static examples](./contracts/vivintrodesk-matching-v1.acceptance.json)
+  are explicitly historical, not current V1 acceptance. Do not implement their
+  default gotra or customer Must have gates.
+
+- [`vivintrodesk-one-week-broker-demo-plan.md`](./vivintrodesk-one-week-broker-demo-plan.md)
+  records the owner-selected sample-data demo target, prioritized screens,
+  architecture and flow diagrams, communication boundaries, seven-day plan and
+  acceptance checklist. It does not authorize live pilot onboarding or change
+  the MVP contract. Provider and broker-worker readiness require fresh evidence
+  before a later live pilot.
 
 - [`NAK-202 database evidence`](./engineering-loop/features/nak-202-database-validation.md)
   records supplemental PostgreSQL execution and the B2C baseline comparison.
@@ -49,21 +89,18 @@ rules from multiple generations of the design.
 - [`hierarchical-location-matching.md`](./engineering-loop/features/hierarchical-location-matching.md)
   defines the service-only country-safe geographic expansion RPC and index strategy.
 - [`vivintrodesk-family-assisted-data-architecture.md`](./vivintrodesk-family-assisted-data-architecture.md)
-  defines the planned family-assisted tables, constraints, indexes, RPCs,
-  endpoints, query shapes, migration order, and performance evidence. NAK-200
-  is merged; NAK-201 implements only its candidate-owned identity and roster
-  foundation. NAK-201 is merged; NAK-202 implements the assisted onboarding
-  pages, delivery handoff and application adapters on the combined feature
-  branch, with local database validation complete.
-  NAK-203 adds the authenticated family metadata dashboard on the combined
-  feature branch. Family portfolio disclosure remains deferred to NAK-206.
-  NAK-204 adds the broker Introduction action list/workspace, per-side manual
-  sharing records and reminder attempts locally on the combined branch.
+  defines the family-assisted tables, constraints, indexes, RPCs, endpoints,
+  performance evidence and rollout gates. NAK-200 through NAK-206 are merged,
+  including assisted onboarding, family profile disclosure and frozen grants.
+- [`broker-pilot-test-runbook.md`](./broker-pilot-test-runbook.md) defines the
+  current two-agency staging walkthrough, worker recovery and pilot entry gate.
 - [`vivintrodesk-business-model-family-review.md`](./vivintrodesk-business-model-family-review.md)
   is a plain-language explanation for family, friends, and pilot brokers.
 - [`design/brokerdesk/nak-208-vivintrodesk-ui-contract.md`](../design/brokerdesk/nak-208-vivintrodesk-ui-contract.md)
   defines the current B2B component, navigation, family-assistance and
-  side-specific Introduction wireframe contract. It does not grant runtime
+  side-specific Introduction wireframe contract. Its November refresh includes
+  broker-recorded decisions, candidate/family previews and access-lifecycle
+  review scenarios. It does not grant runtime
   authority or supersede server authorization.
 - [`design/brokerdesk/BROKERDESK_MASTER_PLAN.md`](../design/brokerdesk/BROKERDESK_MASTER_PLAN.md)
   is the historical planning index and implementation log. Its current-status

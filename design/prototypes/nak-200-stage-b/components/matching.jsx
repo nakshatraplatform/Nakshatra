@@ -12,6 +12,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { canCreate, pairAssessment } from "../lib/sample-data";
+import { readFilters, filterError, matchesBrokerFilters, activeFilterLabels, locationOptionsFor, optionLabel, genderOptions, rashiOptions } from "../lib/broker-filters.mjs";
 import {
   Badge,
   Button,
@@ -27,6 +28,13 @@ import {
 import { ProfileSections } from "./workspace-screens";
 import { screenLink } from "../lib/navigation";
 
+function FilterNotice() {
+  return <section aria-label="Demo filters" className="mb-6 rounded-xl border border-sand bg-sand/20 p-4">
+    <h2 className="font-semibold">Demo profiles · no live search</h2>
+    <p className="mt-2 text-sm leading-relaxed text-muted">Use filters to narrow this sample list. Gotra does not filter profiles or stop an Introduction. Each customer decides after reviewing the profile.</p>
+  </section>;
+}
+
 export function MatchWorkspace({
   a,
   visibleCustomers,
@@ -38,44 +46,22 @@ export function MatchWorkspace({
   params,
   changeParam,
   openModal,
+  onApplyFilters,
 }) {
   const state = params.get("check") || "ready";
-  const fields = [
-    "diet",
-    "manglik",
-    "region",
-    "marital",
-    "visa",
-    "community",
-    "subCaste",
-    "ageBand",
-    "heightBand",
-  ];
+  const filters = readFilters(params);
+  const locations = locationOptionsFor(visibleCustomers.filter((person) => person.readiness === "ready"));
+  const error = filterError(filters, locations);
+  const appliedLabels = activeFilterLabels(filters, locations);
+  const filterCount = appliedLabels.length;
   const candidates = visibleCustomers
     .filter((customer) => customer.ref !== a.ref)
-    .map((customer) => ({
-      customer,
-      check: pairAssessment(a, customer, introductions),
-    }));
-  const filtered = candidates.filter(
-    ({ customer, check }) =>
-      (state === "all" || check.state === state) &&
-      customer.name.toLowerCase().includes(query.toLowerCase()) &&
-      fields.every((field) => {
-        const value = params.get(field);
-        if (!value) return true;
-        if (field === "ageBand")
-          return value === "26–29"
-            ? customer.age >= 26 && customer.age <= 29
-            : customer.age >= 30 && customer.age <= 34;
-        if (field === "heightBand")
-          return value === "Below 175 cm"
-            ? Number.parseInt(customer.height) < 175
-            : Number.parseInt(customer.height) >= 175;
-        return customer[field] === value;
-      }),
-  );
-  const filterCount = fields.filter((field) => params.get(field)).length;
+    .map((customer) => ({ customer, check: pairAssessment(a, customer, introductions) }));
+  const filtered = candidates.filter(({ customer, check }) => !error
+    && (state === "all" || check.state === state)
+    && customer.name.toLowerCase().includes(query.toLowerCase())
+    && (!filterCount || customer.readiness === "ready")
+    && matchesBrokerFilters(customer, filters));
   const readyCount = candidates.filter(
     (item) => item.check.state === "ready",
   ).length;
@@ -85,14 +71,15 @@ export function MatchWorkspace({
         Back to {a.name.split(" ")[0]}
       </BackLink>
       <PageHeading
-        eyebrow="Find matches"
+        eyebrow="Find profiles"
         title={`Find someone for ${a.name.split(" ")[0]}`}
-        description="Explore the people in your agency. Review their facts, then bring one pair together."
+        description="Choose filters, review the profiles and decide whom to introduce."
       />
+      <FilterNotice />
       <div className="sticky top-16 z-10 mb-4 flex items-center gap-2 rounded-xl border border-structure bg-app p-4 shadow-paper lg:hidden">
         <Portrait customer={a} compact />
         <div>
-          <p className="text-xs text-muted">Matching for</p>
+          <p className="text-xs text-muted">Finding profiles for</p>
           <p className="font-medium">
             {a.name} · {a.age}
           </p>
@@ -128,7 +115,7 @@ export function MatchWorkspace({
               </summary>
               <dl className="grid grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-xs text-muted">Gotra</dt>
+                  <dt className="text-xs text-muted">Paternal gotra</dt>
                   <dd className="mt-1 text-sm">{a.gotra}</dd>
                 </div>
                 <div>
@@ -168,7 +155,7 @@ export function MatchWorkspace({
           >
             {[
               ["ready", `Ready to review ${readyCount}`],
-              ["missing", "Needs information"],
+              ["missing", "Needs details"],
               ["blocked", "Cannot introduce"],
               ["all", "All"],
             ].map(([value, label]) => (
@@ -183,35 +170,18 @@ export function MatchWorkspace({
               </Button>
             ))}
           </div>
-          {filterCount > 0 && (
+          {(filterCount > 0 || error) && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              {fields
-                .filter((field) => params.get(field))
-                .map((field) => (
-                  <span
-                    key={field}
-                    className="rounded-full bg-structure px-2 py-1 text-xs"
-                  >
-                    {params.get(field)}
-                  </span>
-                ))}
-              <Button
-                className="min-h-12 text-xs"
-                onClick={() => {
-                  const next = new URLSearchParams(params.toString());
-                  fields.forEach((field) => next.delete(field));
-                  window.history.replaceState(null, "", `/?${next}`);
-                  setQuery("");
-                }}
-              >
-                <Icon as={RotateCcw} className="h-4 w-4" />
-                Clear filters
+              {appliedLabels.map((label) => <span key={label} className="rounded-full bg-structure px-2 py-1 text-xs">{label}</span>)}
+              <Button className="min-h-12 text-xs" onClick={() => onApplyFilters({})}>
+                <Icon as={RotateCcw} className="h-4 w-4" /> Clear filters
               </Button>
+              {error && <p role="alert" className="w-full text-sm">{error}</p>}
             </div>
           )}
           <div className="mb-4 flex flex-wrap justify-between gap-2 text-xs text-muted">
             <p role="status">{filtered.length} people in this view</p>
-            <p>Sample matching policy · Review required before production</p>
+            <p>Arya Vysya customer list · no compatibility score</p>
           </div>
           <StateView
             state={sampleState}
@@ -250,7 +220,7 @@ export function MatchWorkspace({
                       <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-structure/50">
                         <Icon as={LockKeyhole} />
                         <span className="ml-2 text-muted">
-                          Portfolio unavailable
+                          Profile unavailable
                         </span>
                       </div>
                     )}
@@ -320,13 +290,15 @@ export function PairReview({
       pairAssessment(a, customer, introductions).state === "ready",
   );
   const rows = [
+    ["Gender", optionLabel(genderOptions, a.gender), optionLabel(genderOptions, b.gender)],
     ["Age", `${a.age} years`, `${b.age} years`],
     ["Height", a.height, b.height],
     ["Marital status", a.marital, b.marital],
     ["Location", a.location, b.location],
     ["Diet", a.diet, b.diet],
-    ["Gotra", a.gotra, b.gotra],
-    ["Manglik", a.manglik, b.manglik],
+    ["Paternal gotra", a.gotra, b.gotra],
+    ["Rashi", optionLabel(rashiOptions, a.rashi), optionLabel(rashiOptions, b.rashi)],
+    ["Nakshatra", a.nakshatra || "Not provided", b.nakshatra || "Not provided"],
     ["Community", a.community, b.community],
     ["Sub-caste", a.subCaste, b.subCaste],
     ["Residence / relocation", a.visa, b.visa],
@@ -341,10 +313,11 @@ export function PairReview({
         title={`${a.name.split(" ")[0]} + ${b.name.split(" ")[0]}`}
         description="Keep both people in view. Check the facts and preferences before creating an Introduction."
       />
+      <FilterNotice />
       <div className="sticky top-16 z-10 mb-4 flex items-center gap-2 rounded-xl border border-structure bg-app p-4 shadow-paper lg:hidden">
         <Portrait customer={a} compact />
         <div>
-          <p className="text-xs text-muted">Matching for</p>
+          <p className="text-xs text-muted">Finding profiles for</p>
           <p className="font-medium">
             {a.name} · {a.age}
           </p>
@@ -436,14 +409,10 @@ export function PairReview({
                   <span>{b.name}</span>
                 </div>
                 {rows.map(([label, av, bv]) => {
-                  const critical =
-                    (label === "Gotra" && av === bv) ||
-                    (label === "Manglik" &&
-                      (av !== bv || av === "Not provided"));
                   return (
                     <div
                       key={label}
-                      className={`grid grid-cols-2 gap-4 border-t border-structure p-4 ${critical ? "bg-sand/25" : ""}`}
+                      className="grid grid-cols-2 gap-4 border-t border-structure p-4"
                     >
                       {[av, bv].map((value, index) => (
                         <div key={index} className="min-w-0">
@@ -460,7 +429,7 @@ export function PairReview({
             </div>
             <div className="border-t border-structure p-4 sm:p-6">
               <h2 className="mb-4 font-display text-lg font-semibold">
-                Preferences go both ways
+                What each customer is looking for
               </h2>
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {[a, b].map((customer) => (
@@ -478,8 +447,8 @@ export function PairReview({
                 ))}
               </div>
               <p className="mt-4 text-sm leading-relaxed text-muted">
-                Readiness does not mean every preference aligns. Discuss
-                differences with the customer before proceeding.
+                The customers review these details and choose Interested or Not interested.
+                They can leave a comment for the broker. Gotra is information to review, not a system decision.
               </p>
             </div>
             <div className="border-t border-structure p-4 sm:p-6">
@@ -493,12 +462,11 @@ export function PairReview({
         <div className="border-t border-structure p-4 sm:p-6">
           <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
             <Icon as={LockKeyhole} className="h-4 w-4" />
-            This review contains Broker Standard information only. Both
+            This review contains Profile preview information only. Both
             customers’ published versions are pinned at creation.
           </p>
           <p className="mt-2 text-xs text-muted">
-            Matching policy preview · Final checks must be enforced by the
-            production server.
+            Demo only. Filters help you search; they do not decide whether two people are suitable.
           </p>
         </div>
       </div>

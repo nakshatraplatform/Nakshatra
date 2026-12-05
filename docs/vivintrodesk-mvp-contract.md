@@ -48,6 +48,38 @@ Introduction lineage and cannot discover another agency's activity.
 Within one agency, the unordered customer pair has at most one active
 Introduction, preventing duplicate or reversed sends by different employees.
 
+### Broker filter direction confirmed on 29 November
+
+This supersedes the 18 November matching proposal. Reuse the existing mandatory
+publication/readiness checklist. No default gotra restriction, mandatory gotra
+confirmation, community blocker or reciprocal customer Must have engine for V1.
+Gotra is not a filter or decision factor for broker creation. Customers decide
+whether to continue and may leave a comment. The fictional demo uses Arya Vysya sample records. The broker's authorized
+customer book determines discovery scope.
+
+Gender, height, current location, education, zodiac sign and Nakshatra are
+broker search filters, not customer preference edits or compatibility judgments.
+The owner confirmed the existing Moon sign (Rashi), alongside Birth star
+(Nakshatra). No new Sun-sign field.
+
+Education is Recommended and Rashi/Nakshatra Optional. Required fields being
+complete does not mean these filter values exist. Preserve B2C requiredness;
+blank optional facts do not become Introduction blockers. Existing readiness,
+consent, employee scope, active-pair and pinned-version checks still apply.
+
+See the [current filter/form contract](./vivintrodesk-matching-criteria-contract.md).
+Old exact matching fields and the synthetic 77-case fixture are historical.
+
+In the broker workspace, opening an eligible customer loads suggested profiles
+from that company's authorized published customer book. Brokers apply the six
+filters and choose a customer to introduce. A card can show the allowed
+published primary photo. The WhatsApp preview and caption use the agency's
+display brand and a sign-in prompt. The authorized Introduction view contains
+the candidate details, with Protected Contact governed by the existing
+mutual-interest rules.
+The local 29 November prototype removes gotra blocks and demonstrates the six
+filters and simple wording. This changes no production runtime or B2C code.
+
 ## Disclosure contract
 
 | Context | Data shown | Contact | Financial | Horoscope attachment | Response |
@@ -184,18 +216,14 @@ Merged on `main`:
 - transactionally queued Broker Introduction, response, mutual-interest,
   revocation and expiry notifications through the provider-neutral outbox.
 
-Merged in NAK-201: the private candidate-owned Family Viewer roster, broker
-proposal/candidate approval lifecycle, exact Google-email activation,
-three-viewer limit, sole-primary rule, revocation and bounded owner projection.
-This foundation grants no Introduction or portfolio access; those remain later
-authorization phases. NAK-202 implements the assisted-onboarding application
-slice on the combined feature branch, with local database validation complete
-and human review remaining before merge.
+NAK-201 through NAK-204 are merged. They add the private candidate-owned
+Family Viewer roster, assisted onboarding, family Introduction history, and the
+broker action workspace with side-specific sharing and reminders.
 
-NAK-203 implements a read-only family Introduction metadata dashboard on its
-feature branch carrying NAK-202. It shows supported candidate labels, lifecycle
-states and dates under live V3 authority. NAK-206 adds the private profile resolver and frozen Complete grants. The combined NAK-202/203/204 branch
-passed the Supabase PostgreSQL 17 database job locally.
+NAK-205 and NAK-206 shipped in PR #146. They add broker-recorded responses
+and consented family disclosure, and close old Complete windows permanently
+on mandate pause. The production deployment and owner-reported smoke results
+are linked in the [NAK-207 release record](./engineering-loop/features/nak-207-brokerdesk-pilot-hardening.md).
 
 ## Verification provider decision
 
@@ -213,28 +241,15 @@ infer candidate identity-document collection from its provider configuration. Se
 The legacy one-recipient device-pass path is retired for new Introductions and
 its active credentials are revoked/scrubbed by NAK-78.
 
-## Recommended next implementation sequence
+## Pilot readiness sequence
 
-1. **Review NAK-202 assisted onboarding.** The local migration replay and pgTAP
-   passed on the combined branch. The
-   application implementation includes candidate and broker proposal screens,
-   exact-email approval, Google-only activation, honest delivery status and a
-   manual WhatsApp handoff without portfolio access or raw-email persistence.
-2. **Build NAK-203 read-only family dashboard.** Resolve only the activated
-   viewer's bounded cross-broker Introduction list; keep candidate responses
-   authoritative.
-   NAK-203 is implemented locally and passed the combined database job.
-   NAK-204 now adds the broker's bounded Introduction list and action workspace,
-   sharing attempts and manual confirmations for each side, waiting-side
-   reminders and safe history. Opening WhatsApp never proves delivery/read.
-   NAK-205 records off-app responses. NAK-206 adds read-only family portfolio
-   access and closes old Complete windows permanently on mandate pause. See the current feature records for validation and rollout gates.
-3. **Verify existing Didit liveness-only operations.** Reconcile stale runbooks
-   against the current candidate workflow, validate sandbox decisions and worker
-   recovery, and complete retention/deletion and consent evidence before pilot
-   activation. Representative verification remains a separate workflow.
-4. **Pilot operations.** Add only the minimum operator activation, expiry worker,
-   monitoring, and two-broker staging evidence needed for a bounded pilot.
-5. **Broker UX refinement.** Validate dashboard, customer selection, response
-   follow-up, and mobile/WhatsApp handoff with real brokers before adding Tasks,
-   analytics, recommendations, questionnaires, or payments.
+1. **NAK-207 operational readiness.** Review expired Family Viewer invitation
+   retention, verify the broker worker and recovery, complete the two-agency
+   staging walkthrough, and capture query-plan and delivery evidence. Use the
+   [pilot runbook](./broker-pilot-test-runbook.md) for the entry gate.
+2. **Verify liveness and delivery.** Collect sandbox decisions, signed provider
+   callbacks, retention/deletion and controlled inbox evidence. Representative
+   verification remains separate.
+3. **Observe a bounded pilot.** Admit only approved workspaces after the entry
+   gate. Use broker feedback on onboarding, customer selection, response
+   follow-up and mobile WhatsApp handoff to prioritize the next feature.

@@ -26,4 +26,16 @@ await runObservedWorker("worker.broker-introductions", async () => {
     throw new Error("Broker introduction maintenance returned an invalid result.");
   }
   console.log(`Broker introduction maintenance complete: ${processed} expired introduction(s) closed.`);
+
+  // Separate transactions keep Introduction and candidate roster locks apart.
+  const familyMaintenance = await supabase.rpc("expire_broker_family_viewer_invitations");
+  if (familyMaintenance.error?.code === "PGRST202") {
+    console.warn("Family Viewer invitation maintenance skipped because the database routine is unavailable.");
+    return;
+  }
+  const expired = familyMaintenance.data;
+  if (familyMaintenance.error || !Number.isInteger(expired) || expired < 0 || expired > 100) {
+    throw new Error("Family Viewer invitation maintenance did not return a valid result.");
+  }
+  console.log(`Family Viewer invitation maintenance complete: ${expired} expired invitation(s) scrubbed.`);
 });

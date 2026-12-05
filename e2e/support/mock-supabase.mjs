@@ -602,6 +602,14 @@ const server = createServer((request, response) => {
   }
   if (request.method === "POST" && url.pathname.startsWith("/storage/v1/object/sign/horoscopes/")) return sendJson(response, 200, { signedURL: `${url.pathname.replace("/storage/v1", "")}?token=e2e` });
   if (request.method === "GET" && url.pathname.startsWith("/storage/v1/object/sign/horoscopes/")) return sendPortfolioImage(response, url.pathname);
+  if (request.method === "POST" && url.pathname === "/rest/v1/rpc/resolve_broker_introduction_share_brand"
+    && request.headers.authorization === "Bearer e2e-loopback-only-service-role-key") {
+    let body = "";
+    request.on("data", chunk => { body += chunk; });
+    return request.on("end", () => sendJson(response, 200,
+      JSON.parse(body || "{}").p_introduction_ref === "bir_" + "a".repeat(32)
+        ? "Fixture Matrimonial Centre" : null));
+  }
   if (request.method === "POST" && url.pathname === "/rest/v1/rpc/consume_api_rate_limit") {
     return sendJson(response, 200, { allowed: true, retryAfter: 0 });
   }

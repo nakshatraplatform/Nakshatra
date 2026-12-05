@@ -1,4 +1,5 @@
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { demoAgency } from "../lib/demo-config";
 import "./globals.css";
 
 const inter = Inter({
@@ -15,9 +16,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata = {
-  title: "VivIntroDesk · NAK-208 workflow wireframes",
-  description:
-    "A fictional broker workspace for reviewing VivIntroDesk's responsive design.",
+  title: `${demoAgency.name} · VivIntroDesk demo`,
+  description: "Explore a sample broker workspace, from invitation to family follow-up.",
   robots: { index: false, follow: false },
 };
 export const viewport = { themeColor: "#FCFBFB" };

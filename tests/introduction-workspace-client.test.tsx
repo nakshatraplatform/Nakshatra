@@ -72,11 +72,14 @@ describe("broker Introduction actions", () => {
   it("opens WhatsApp without claiming delivery, and clears the opener", async () => {
     const popup = { opener: window, location: { replace: vi.fn() }, close: vi.fn() };
     vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
-    render(<IntroductionActionWorkspace workspaceRef={workspace} initial={actionFixture()} />);
+    render(<IntroductionActionWorkspace workspaceRef={workspace} companyName="Example Matrimonial Centre" initial={actionFixture()} />);
     fireEvent.click(source().getByRole("button", { name: "Share on WhatsApp" }));
     await screen.findByText(/Choose the correct family conversation/);
     expect(popup.opener).toBeNull(); expect(popup.location.replace).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/wa.me\/\?text=/));
-    expect(decodeURIComponent(popup.location.replace.mock.calls[0][0])).not.toContain("Customer A");
+    const message = new URL(popup.location.replace.mock.calls[0][0]).searchParams.get("text");
+    expect(message).toContain("Example Matrimonial Centre");
+    expect(message).toContain("Sign in");
+    expect(message).not.toMatch(/Customer A|Customer B/);
   });
   it("does not record an attempt when the popup is blocked", async () => {
     vi.spyOn(window, "open").mockReturnValue(null);

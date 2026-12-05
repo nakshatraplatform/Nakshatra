@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 \ir auth-fixtures.psql
-select plan(80);
+select plan(99);
 
 select has_column('app_private','broker_introductions','recipient_broker_client_id','an Introduction pins its second customer relationship');
 select has_column('app_private','broker_introductions','recipient_portfolio_version_id','an Introduction pins the second customer portfolio version');
@@ -44,13 +44,16 @@ where candidate_id in ('78500000-0000-4000-8000-000000000001','78500000-0000-400
 
 insert into public.portfolios(id,user_id,candidate_id,draft_data,published_data,is_published,expires_at) values
   ('78600000-0000-4000-8000-000000000001','78000000-0000-4000-8000-000000000002','78500000-0000-4000-8000-000000000001',pg_temp.complete_portfolio_draft('{"personal":{"name":"Customer A"},"contact":{"phone":"+91 9000000001"}}'::jsonb),'{"personal":{"name":"Customer A"},"contact":{"phone":"+91 9000000001"}}',false,pg_catalog.now()+interval '90 days'),
-  ('78600000-0000-4000-8000-000000000002','78000000-0000-4000-8000-000000000003','78500000-0000-4000-8000-000000000002',pg_temp.complete_portfolio_draft('{"personal":{"name":"Customer B"},"contact":{"phone":"+91 9000000002"}}'::jsonb),'{"personal":{"name":"Customer B"},"contact":{"phone":"+91 9000000002"}}',false,pg_catalog.now()+interval '90 days'),
+  ('78600000-0000-4000-8000-000000000002','78000000-0000-4000-8000-000000000003','78500000-0000-4000-8000-000000000002',pg_temp.complete_portfolio_draft('{"personal":{"name":"Customer B"},"education":{"qualification_level":"Doctorate"},"contact":{"phone":"+91 9000000002"}}'::jsonb),'{"personal":{"name":"Customer B","gender":"female","region_code":"IN-KA","country_code":"IN","city":"Bengaluru","current_location":"Bengaluru, Karnataka, India","dob":"1995-06-01"},"vitals":{"height":"5''6\""},"education":{"qualification_level":"Bachelor''s Degree"},"astrology":{"rashi":"kanya","nakshatra":"Hasta"},"contact":{"phone":"+91 9000000002"}}',false,pg_catalog.now()+interval '90 days'),
   ('78600000-0000-4000-8000-000000000003','78000000-0000-4000-8000-000000000004','78500000-0000-4000-8000-000000000003',pg_temp.complete_portfolio_draft('{"personal":{"name":"Other Customer"}}'::jsonb),'{"personal":{"name":"Other Customer"}}',false,pg_catalog.now()+interval '90 days');
 insert into public.portfolio_media (
   portfolio_id,candidate_id,media_type,storage_path,visibility,sort_order
 ) values
   ('78600000-0000-4000-8000-000000000001','78500000-0000-4000-8000-000000000001','hero','78000000-0000-4000-8000-000000000002/78600000-0000-4000-8000-000000000001/hero.webp','public',0),
   ('78600000-0000-4000-8000-000000000002','78500000-0000-4000-8000-000000000002','hero','78000000-0000-4000-8000-000000000003/78600000-0000-4000-8000-000000000002/hero.webp','public',0);
+update public.portfolio_media
+set thumbnail_path='78000000-0000-4000-8000-000000000003/78600000-0000-4000-8000-000000000002/hero-thumb.webp'
+where portfolio_id='78600000-0000-4000-8000-000000000002';
 select pg_temp.prime_paid_publication(
   '78600000-0000-4000-8000-000000000001',
   (select draft_data from public.portfolios where id='78600000-0000-4000-8000-000000000001')
@@ -65,10 +68,12 @@ where id in (
   '78600000-0000-4000-8000-000000000001',
   '78600000-0000-4000-8000-000000000002'
 );
-insert into app_private.portfolio_disclosure_versions(id,portfolio_id,candidate_id,version_number,public_data,complete_data,template_id,published_at) values
-  ('78700000-0000-4000-8000-000000000001','78600000-0000-4000-8000-000000000001','78500000-0000-4000-8000-000000000001',1,'{"personal":{"name":"Public A"}}','{"personal":{"name":"Customer A"},"contact":{"phone":"+91 9000000001"}}',1,pg_catalog.now()),
-  ('78700000-0000-4000-8000-000000000002','78600000-0000-4000-8000-000000000002','78500000-0000-4000-8000-000000000002',1,'{"personal":{"name":"Public B"}}','{"personal":{"name":"Customer B"},"contact":{"phone":"+91 9000000002"}}',1,pg_catalog.now()),
-  ('78700000-0000-4000-8000-000000000003','78600000-0000-4000-8000-000000000003','78500000-0000-4000-8000-000000000003',1,'{"personal":{"name":"Other Customer"}}','{"personal":{"name":"Other Customer"}}',1,pg_catalog.now());
+insert into app_private.portfolio_disclosure_versions(id,portfolio_id,candidate_id,version_number,public_data,complete_data,template_id,published_at,public_media) values
+  ('78700000-0000-4000-8000-000000000001','78600000-0000-4000-8000-000000000001','78500000-0000-4000-8000-000000000001',1,'{"personal":{"name":"Public A"}}','{"personal":{"name":"Customer A"},"contact":{"phone":"+91 9000000001"}}',1,pg_catalog.now(),'[]'),
+  ('78700000-0000-4000-8000-000000000002','78600000-0000-4000-8000-000000000002','78500000-0000-4000-8000-000000000002',1,'{"personal":{"name":"Public B"}}','{"personal":{"name":"Customer B"},"contact":{"phone":"+91 9000000002"}}',1,pg_catalog.now(),(select jsonb_build_array(jsonb_build_object(
+    'key',media.id,'accessPath',media.storage_path,'presentation','clear','mediaType','hero'
+  )) from public.portfolio_media media where media.portfolio_id='78600000-0000-4000-8000-000000000002')),
+  ('78700000-0000-4000-8000-000000000003','78600000-0000-4000-8000-000000000003','78500000-0000-4000-8000-000000000003',1,'{"personal":{"name":"Other Customer"}}','{"personal":{"name":"Other Customer"}}',1,pg_catalog.now(),'[]');
 
 insert into public.broker_clients(id,organization_id,candidate_id,introduced_by,starts_at,relationship_status) values
   ('78800000-0000-4000-8000-000000000001','78200000-0000-4000-8000-000000000001','78500000-0000-4000-8000-000000000001','78000000-0000-4000-8000-000000000001',pg_catalog.now()-interval '1 day','active'),
@@ -88,8 +93,26 @@ create temporary table nak78_created(data jsonb);
 grant select on nak78_refs to authenticated;
 grant select,insert on nak78_created to authenticated;
 
+select ok(public.resolve_broker_discovery_photo((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),(select recipient_ref from nak78_refs),'78000000-0000-4000-8000-000000000001','78100000-0000-4000-8000-000000000001') like '%/hero-thumb.webp','a scoped live broker session resolves the published thumbnail');
+select is(public.resolve_broker_discovery_photo((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),(select other_agency_ref from nak78_refs),'78000000-0000-4000-8000-000000000001','78100000-0000-4000-8000-000000000001'),null::text,'another company has no photo locator');
+select is(public.resolve_broker_discovery_photo((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),(select recipient_ref from nak78_refs),'78000000-0000-4000-8000-000000000001','78100000-0000-4000-8000-000000000004'),null::text,'the broker photo locator requires a matching session');
+savepoint photo_visibility;
+update public.portfolio_media set visibility='approved_only' where portfolio_id='78600000-0000-4000-8000-000000000002';
+select is(app_private.broker_discovery_photo('78600000-0000-4000-8000-000000000002'),null::text,'removing live public visibility hides the previously published photo');
+rollback to savepoint photo_visibility;
 set local role authenticated;
 select pg_temp.set_authenticated_claims('78000000-0000-4000-8000-000000000001','78100000-0000-4000-8000-000000000001');
+select is(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{}')->'profiles'->0->>'displayName','Customer B','broker search derives its card from published data');
+select is(jsonb_array_length(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{}')->'profiles'),1,'search excludes the source and other companies');
+select is(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select other_agency_ref from nak78_refs),'{}'),'{"available":false}'::jsonb,'another company cannot be used as the search source');
+select is(jsonb_array_length(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{"qualification":"Doctorate"}')->'profiles'),0,'search ignores a matching private draft qualification');
+select is(jsonb_array_length(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{"gender":"female","minInches":66,"maxInches":66,"regionCode":"IN-KA","city":"Bengaluru","qualification":"Bachelor''s Degree","rashi":"kanya","nakshatra":"Hasta"}')->'profiles'),1,'all six filters combine and exact height bounds include five foot six');
+select is(jsonb_array_length(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{"minInches":67}')->'profiles'),0,'minimum height excludes shorter profiles');
+select is(jsonb_array_length(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{"regionCode":"US-CA","city":"Bengaluru"}')->'profiles'),0,'city alone cannot match another country and state');
+select is(jsonb_array_length(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{}',(select recipient_ref from nak78_refs))->'profiles'),0,'the cursor advances past its reference');
+select is(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{"gotra":"any"}'),'{"available":false}'::jsonb,'gotra is excluded from the accepted filter interface');
+select is(public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{"minInches":67,"maxInches":66}'),'{"available":false}'::jsonb,'reversed height bounds are rejected');
+select ok((public.search_broker_introduction_profiles((select workspace_ref from nak78_refs),(select source_ref from nak78_refs),'{}')->'profiles'->0->>'hasPhoto')::boolean,'authorized cards advertise their permitted thumbnail');
 select is(public.resolve_broker_introduction_recipients((select workspace_ref from nak78_refs),(select source_ref from nak78_refs))->'recipients'->0->>'relationshipRef',(select recipient_ref from nak78_refs),'the broker sees the other eligible verified customer dynamically');
 reset role;
 update public.candidates
@@ -124,8 +147,11 @@ where id='78500000-0000-4000-8000-000000000002';
 set local role authenticated;
 select pg_temp.set_authenticated_claims('78000000-0000-4000-8000-000000000001','78100000-0000-4000-8000-000000000001');
 select is(public.mark_broker_introduction_shared((select workspace_ref from nak78_refs),(select data->>'introductionRef' from nak78_created),1)->>'status','shared','the broker activates the Introduction');
-
 reset role;
+select is(public.resolve_broker_introduction_share_brand((select data->>'introductionRef' from nak78_created)),'NAK-78 Agency','a shared link resolves only its company label');
+select is(public.resolve_broker_introduction_share_brand('bir_' || repeat('0',32)),null::text,'an unknown reference has no brand data');
+select ok(not has_function_privilege('anon','public.resolve_broker_introduction_share_brand(text,boolean)','execute'),'anonymous callers cannot query the storage-side branding RPC');
+select ok(not has_function_privilege('authenticated','public.resolve_broker_discovery_photo(text,text,text,uuid,uuid)','execute'),'broker sessions cannot fetch raw photo paths');
 select is((select count(*)::integer from app_private.notification_outbox where broker_introduction_id=(select id from app_private.broker_introductions where introduction_ref=(select data->>'introductionRef' from nak78_created)) and notification_type='broker_introduction_ready'),2,'sharing enqueues one durable notification for each customer');
 select ok((select pg_catalog.bool_and(not (payload ?| array['name','email','phone','response','contact','portfolio'])) from app_private.notification_outbox where broker_introduction_id=(select id from app_private.broker_introductions where introduction_ref=(select data->>'introductionRef' from nak78_created)) and notification_type='broker_introduction_ready'),'customer notification payloads contain no profile, contact, email, or response data');
 create temporary table nak80_current_intro as

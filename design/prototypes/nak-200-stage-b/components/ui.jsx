@@ -12,6 +12,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export const control =
   "min-h-12 rounded-lg border border-navy/60 bg-app px-4 py-2 text-sm text-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-4 disabled:cursor-not-allowed disabled:opacity-50";
@@ -71,17 +72,17 @@ const tones = {
 };
 export const labels = {
   ready: "Ready",
-  mutual: "Mutual interest",
+  mutual: "Both interested",
   interested: "Interested",
-  waiting: "Waiting",
-  missing: "Needs information",
+  waiting: "Waiting for reply",
+  missing: "Needs details",
   invited: "Invited",
   created: "Created",
-  shared: "Awaiting responses",
+  shared: "Waiting for reply",
   paused: "Paused",
   blocked: "Cannot introduce",
-  declined: "Declined",
-  revoked: "Revoked",
+  declined: "Not interested",
+  revoked: "Access ended",
   expired: "Expired",
 };
 
@@ -108,21 +109,21 @@ export function Portrait({ customer, compact = false, thumbnail = false }) {
   return (
     <div
       role="img"
-      aria-label={`Photo placeholder for ${customer.name}`}
+      aria-label={customer.photo ? `Authorized public portrait of ${customer.name}` : `Photo placeholder for ${customer.name}`}
       className={`relative flex shrink-0 items-center justify-center overflow-hidden ${photoTone[customer.tone]} ${compact ? "h-12 w-12 rounded-full" : thumbnail ? "h-24 w-24 rounded-xl" : "aspect-[4/3] w-full rounded-xl"}`}
     >
-      <UserRound
+      {customer.photo ? <Image src={customer.photo} alt="" fill sizes={compact ? "48px" : thumbnail ? "96px" : "(max-width: 640px) 100vw, 320px"} className="object-cover object-[center_30%]" /> : <UserRound
         strokeWidth={1.5}
         className={compact ? "h-6 w-6 text-navy/60" : thumbnail ? "h-12 w-12 text-navy/35" : "h-24 w-24 text-navy/35"}
         aria-hidden="true"
-      />
+      />}
       {!compact && !thumbnail && (
         <>
           <span className="absolute left-4 top-4 font-display text-lg font-medium text-navy/70">
             {customer.initial}
           </span>
           <span className="absolute bottom-4 left-4 rounded-full bg-app/90 px-2 py-1 text-xs text-muted">
-            Sample photo
+            {customer.photo ? "Public photo · used with permission" : "Sample photo"}
           </span>
         </>
       )}
@@ -293,7 +294,7 @@ export function StateView({ state, onRetry, children, empty }) {
       empty || (
         <Empty
           title="Your customer book starts here"
-          description="Invite a customer to connect their VivIntro portfolio with your agency."
+          description="Invite a customer to connect their VivIntro profile with your agency."
           action={<Button href="/?screen=customers">Open customer book</Button>}
         />
       )

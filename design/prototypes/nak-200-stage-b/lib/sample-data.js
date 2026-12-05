@@ -1,4 +1,22 @@
-// Fictional, deliberately bounded Broker Standard-like fixtures. No protected data.
+import { demoAgency } from "./demo-config.js";
+
+// Fictional fixtures plus the owner's explicitly authorized public profile.
+// Readiness, mandates, verification steps and Introductions are demo simulations.
+export const demoCustomerRef = "bcr_demoRahul";
+const sampleFacts = {
+  bcr_6GvT8p: { gender: "female", qualification: "Bachelor's Degree", locationKey: "IN|IN-MH|pune", rashi: "kanya", nakshatra: "Hasta" },
+  bcr_K9wR2x: { gender: "male", qualification: "Bachelor's Degree", locationKey: "IN|IN-MH|mumbai", rashi: "vrishabha", nakshatra: "Rohini" },
+  bcr_h2P7mQ: { gender: "male", qualification: "Bachelor's Degree", locationKey: "IN|IN-MH|pune", rashi: "mesha", nakshatra: "Ashwini" },
+  bcr_Q4bL8s: { gender: "male", qualification: "Master's Degree", locationKey: "IN|IN-KA|bengaluru", rashi: "kanya", nakshatra: "Hasta" },
+  bcr_M3jD9k: { gender: "female", qualification: "Professional Specialization", locationKey: "IN|IN-GJ|ahmedabad", rashi: "", nakshatra: "" },
+  bcr_F5tN1a: { gender: "male", qualification: "Master's Degree", locationKey: "IN|IN-MH|pune", rashi: "vrishabha", nakshatra: "Rohini" },
+  bcr_a8U2vC: { gender: "male", qualification: "Master's Degree", locationKey: "US|US-TX|austin", rashi: "mithuna", nakshatra: "Ardra" },
+  bcr_J7cW3r: { gender: "female", qualification: "Master's Degree", locationKey: "IN|IN-GJ|vadodara", rashi: "", nakshatra: "" },
+  bcr_demoSravani: { gender: "female", qualification: "Bachelor's Degree", locationKey: "IN|IN-TG|hyderabad", rashi: "kanya", nakshatra: "Hasta" },
+  bcr_demoKavya: { gender: "female", qualification: "Master's Degree", locationKey: "IN|IN-KA|bengaluru", location: "Bengaluru, Karnataka", region: "Karnataka", education: "Master’s degree · fictional sample", height: "165.10 cm", rashi: "mesha", nakshatra: "Ashwini" },
+  bcr_demoNitya: { gender: "female", qualification: "", locationKey: "IN|IN-TG|hyderabad", education: "Not provided", height: "170 cm", rashi: "", nakshatra: "" },
+};
+
 export const customers = [
   {
     ref: "bcr_6GvT8p",
@@ -27,7 +45,7 @@ export const customers = [
       "A close-knit family based in Pune. Both parents are retired; one sibling works in education.",
     preferences:
       "Age 28–34 · Vegetarian · Open to Maharashtra and relocating within India.",
-    mandate: "30 Nov 2026",
+    mandate: "31 Jan 2027",
     consentVersion: "V3",
     familyViewers: [
       {
@@ -70,7 +88,7 @@ export const customers = [
     family:
       "Family based in Mumbai, with roots in coastal Maharashtra. One younger sibling.",
     preferences: "Age 27–32 · Vegetarian · Open to Pune or Mumbai.",
-    mandate: "25 Nov 2026",
+    mandate: "31 Jan 2027",
     consentVersion: "V3",
     familyViewers: [
       {
@@ -111,7 +129,7 @@ export const customers = [
     about: "I enjoy books, cooking and exploring new places with friends.",
     family: "Family presentation is available in the published portfolio.",
     preferences: "Age 26–31 · Open to Maharashtra.",
-    mandate: "18 Nov 2026",
+    mandate: "31 Jan 2027",
     consentVersion: "V3",
     familyViewers: [],
   },
@@ -139,7 +157,7 @@ export const customers = [
     about: "I enjoy travel and a quiet weekend with family.",
     family: "Family lives in Bengaluru.",
     preferences: "Age 27–32 · Open to relocating.",
-    mandate: "29 Nov 2026",
+    mandate: "31 Jan 2027",
     consentVersion: "V3",
     familyViewers: [
       {
@@ -202,7 +220,7 @@ export const customers = [
     about: "I enjoy science, hiking and spending time with family.",
     family: "Family based in Pune.",
     preferences: "Age 27–32 · Vegetarian.",
-    mandate: "20 Dec 2026",
+    mandate: "31 Jan 2027",
     consentVersion: "V3",
     familyViewers: [
       {
@@ -237,7 +255,7 @@ export const customers = [
     about: "I enjoy city walks, cooking and live music.",
     family: "Parents live in India; a sibling lives in the USA.",
     preferences: "Age 26–31 · Open to the USA.",
-    mandate: "14 Dec 2026",
+    mandate: "31 Jan 2027",
     consentVersion: "V3",
     familyViewers: [],
   },
@@ -265,11 +283,79 @@ export const customers = [
     about: "Customer invitation is awaiting acceptance.",
     family: "Available after consent and publication.",
     preferences: "Available after consent and publication.",
-    mandate: "Invitation expires 20 Oct",
+    mandate: "Invitation expires 5 Dec",
     consentVersion: "Pending",
     familyViewers: [],
   },
-];
+  {
+    ref: demoCustomerRef,
+    name: "Rahul Gollapalli Ranganatha",
+    gender: "Male",
+    age: 28,
+    height: "165 cm",
+    profession: "Data Engineer",
+    location: "Quincy, MA, United States",
+    region: "Massachusetts",
+    education: "Master’s in Information Systems · Northeastern University",
+    gotra: "Bhudanakula",
+    manglik: "Not provided",
+    diet: "Vegetarian",
+    community: "Arya Vysya",
+    subCaste: "Not provided",
+    marital: "Single",
+    visa: "H1B",
+    readiness: "ready", // Workspace overrides this until the demo onboarding finishes.
+    assigned: ["Maya"],
+    version: 1,
+    initial: "RG",
+    tone: "sage",
+    photo: "/demo/rahul-public-portrait.webp",
+    publicSource: "https://www.vivintro.com/p/rahul-gollapalli-ranganatha",
+    about: "Kind, optimistic, humble, and supportive. I value family, mutual respect, open communication, and personal growth.",
+    family: "A supportive family based in Bangalore. Further private details are not included in this demo.",
+    preferences: "Looking for a kind, positive and respectful partner, mutual support and a peaceful, loving family. No numeric preference ranges were inferred from this public narrative.",
+    mandate: "31 Jan 2027 · demo only",
+    consentVersion: "V3",
+    familyViewers: [],
+  },
+  ...[
+    { ref: "bcr_demoSravani", name: "Sravani K.", age: 27, gotra: "Sample gotra B", initial: "SK" },
+    { ref: "bcr_demoKavya", name: "Kavya K.", age: 28, gotra: "Bhudanakula", initial: "KK" },
+    { ref: "bcr_demoNitya", name: "Nitya K.", age: 26, gotra: "Not provided", initial: "NK" },
+  ].map((sample) => ({
+    ref: sample.ref,
+    name: sample.name,
+    gender: "Female",
+    age: sample.age,
+    height: "160 cm",
+    profession: "Software professional · fictional",
+    location: "Hyderabad, Telangana",
+    region: "Telangana",
+    education: "B.Tech · fictional sample",
+    gotra: sample.gotra,
+    manglik: "Not provided",
+    diet: "Vegetarian",
+    community: "Arya Vysya",
+    subCaste: "Not provided",
+    marital: "Never married",
+    visa: "Open to discussing relocation",
+    readiness: "ready",
+    assigned: ["Maya"],
+    version: 1,
+    initial: sample.initial,
+    tone: "sage",
+    about: "A fictional customer for this guided demonstration. These are not a real person's details.",
+    family: "Fictional family. No actual contact information is stored in this demo.",
+    preferences: "Discuss age, location and family expectations. The customer and family will decide after reviewing the profile.",
+    mandate: "31 Jan 2027 · simulated",
+    consentVersion: "V3",
+    familyViewers: [{ name: "Sample parent", relationship: "Mother", status: "active", primary: true }],
+  })),
+// All non-Rahul people are fictional examples for this company's customer book.
+].map((customer) => customer.ref === demoCustomerRef ? {
+  ...customer, gender: "male", qualification: "Master's Degree", locationKey: "US|US-MA|quincy",
+  rashi: "", nakshatra: "", // Do not invent astrology answers for the real public profile.
+} : { ...customer, community: demoAgency.community, subCaste: "Not provided", ...sampleFacts[customer.ref] });
 
 export const sampleIntroductions = [
   {
@@ -278,8 +364,8 @@ export const sampleIntroductions = [
     b: customers[5].ref,
     state: "shared",
     shareStates: {
-      a: { state: "confirmed", at: "3 Oct, 10:20 AM" },
-      b: { state: "initiated", at: "3 Oct, 10:24 AM" },
+      a: { state: "confirmed", at: "18 Nov, 10:20 AM" },
+      b: { state: "initiated", at: "18 Nov, 10:24 AM" },
     },
     familyUpdates: {
       a: null,
@@ -287,15 +373,15 @@ export const sampleIntroductions = [
         status: "family-interested",
         source: "Mother",
         channel: "WhatsApp",
-        at: "4 Oct, 6:10 PM",
+        at: "19 Nov, 6:10 PM",
       },
     },
     responses: { a: "waiting", b: "interested" },
     versions: { a: 3, b: 1 },
     reviewed: false,
-    deadline: "18 Oct 2026",
+    deadline: "3 Dec 2026",
     completeUntil: null,
-    created: "3 Oct",
+    created: "18 Nov",
     creator: "Maya",
   },
   {
@@ -304,17 +390,17 @@ export const sampleIntroductions = [
     b: customers[6].ref,
     state: "mutual",
     shareStates: {
-      a: { state: "confirmed", at: "5 Oct, 11:12 AM" },
-      b: { state: "confirmed", at: "5 Oct, 11:18 AM" },
+      a: { state: "confirmed", at: "20 Nov, 11:12 AM" },
+      b: { state: "confirmed", at: "20 Nov, 11:18 AM" },
     },
     familyUpdates: { a: null, b: null },
     frozenFamilyViewers: { a: 2, b: 0 },
     responses: { a: "interested", b: "interested" },
     versions: { a: 2, b: 3 },
     reviewed: true,
-    deadline: "20 Oct 2026",
-    completeUntil: "9 Nov 2026",
-    created: "5 Oct",
+    deadline: "5 Dec 2026",
+    completeUntil: "25 Dec 2026",
+    created: "20 Nov",
     creator: "Vikram",
   },
   {
@@ -323,15 +409,15 @@ export const sampleIntroductions = [
     b: customers[3].ref,
     state: "declined",
     shareStates: {
-      a: { state: "confirmed", at: "27 Sep, 2:15 PM" },
-      b: { state: "confirmed", at: "27 Sep, 2:21 PM" },
+      a: { state: "confirmed", at: "12 Nov, 2:15 PM" },
+      b: { state: "confirmed", at: "12 Nov, 2:21 PM" },
     },
     familyUpdates: {
       a: {
         status: "family-declined",
         source: "Father",
         channel: "Phone call",
-        at: "29 Sep, 8:05 PM",
+        at: "14 Nov, 8:05 PM",
       },
       b: null,
     },
@@ -339,9 +425,9 @@ export const sampleIntroductions = [
     versions: { a: 3, b: 2 },
     reviewed: true,
     responseOpen: false,
-    deadline: "12 Oct 2026",
+    deadline: "27 Nov 2026",
     completeUntil: null,
-    created: "27 Sep",
+    created: "12 Nov",
     creator: "Maya",
   },
 ];
@@ -349,57 +435,38 @@ export const sampleIntroductions = [
 export function customerByRef(ref) {
   return customers.find((customer) => customer.ref === ref) || customers[0];
 }
+export function isCompanyCustomer(customer) {
+  return customer?.community === demoAgency.community;
+}
 export function isAssigned(customer, role) {
-  return role === "Admin" || customer.assigned.includes("Maya");
+  return isCompanyCustomer(customer) && (role === "Admin" || customer.assigned.includes("Maya"));
 }
 export function canCreate(role) {
   return role === "Admin" || role === "Advisor";
 }
 
-// Draft policy fixtures for design review only. Production must return authoritative checks.
+// Open the read-only preview on a side with a sample family viewer, if present.
+export function familyPreviewSideFor(introduction) {
+  return ["a", "b"].find((side) => customerByRef(introduction[side]).familyViewers.some((viewer) => viewer.status === "active")) || "a";
+}
+
+// Preserve the original sample reports when adding an append-only local note.
+export function familyNotesFor(introduction) {
+  return introduction.familyNotes || Object.entries(introduction.familyUpdates || {})
+    .flatMap(([side, note]) => note ? [{ ...note, side }] : []);
+}
+
+// Local workflow checks only. Gotra, Rashi and preferences never decide creation.
 export function pairAssessment(a, b, introductions) {
-  if (a.readiness !== "ready" || b.readiness !== "ready")
-    return {
-      state: "blocked",
-      reason:
-        "An active mandate and published portfolio are needed for both customers.",
-    };
-  if (
-    introductions.some(
-      (intro) =>
-        (["created", "shared", "mutual"].includes(intro.state) ||
-          (intro.state === "declined" && intro.responseOpen !== false)) &&
-        [intro.a, intro.b].includes(a.ref) &&
-        [intro.a, intro.b].includes(b.ref),
-    )
-  )
-    return {
-      state: "blocked",
-      reason: "This pair already has an active Introduction in your agency.",
-    };
-  if (a.gotra !== "Not provided" && a.gotra === b.gotra)
-    return {
-      state: "ready",
-      reason:
-        "Astrology note: both profiles list the same gotra. This is advisory only; review it with the families before deciding.",
-    };
-  if ([a.manglik, b.manglik, a.gotra, b.gotra].includes("Not provided"))
-    return {
-      state: "ready",
-      reason:
-        "Astrology note: one or more details are not provided. This does not block the broker from using professional judgment.",
-    };
-  if (a.manglik !== b.manglik)
-    return {
-      state: "ready",
-      reason:
-        "Astrology note: the listed Manglik statuses differ. This is advisory only and is not an approved system rule.",
-    };
-  return {
-    state: "ready",
-    reason:
-      "Both customers are ready. Review their preferences before making the Introduction.",
-  };
+  if (!isCompanyCustomer(a) || !isCompanyCustomer(b)) return { state: "blocked", reason: "Choose two customers from this company's customer list." };
+  if (a.ref === b.ref) return { state: "blocked", reason: "Choose two different customers." };
+  if (a.readiness !== "ready" || b.readiness !== "ready") return { state: "blocked", reason: "Both customers need a published profile and current permission to share." };
+  if (introductions.some((intro) =>
+    (["created", "shared", "mutual"].includes(intro.state) || intro.state === "declined" && intro.responseOpen !== false)
+    && [intro.a, intro.b].includes(a.ref) && [intro.a, intro.b].includes(b.ref))) {
+    return { state: "blocked", reason: "This pair already has an active Introduction in your company." };
+  }
+  return { state: "ready", reason: "Both profiles are ready. The customers and their families decide whether to continue." };
 }
 
 export const team = [

@@ -5,22 +5,25 @@ import { LoadingStatus } from "@/components/loading/LoadingStatus";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Copy, Link2, MessageCircleQuestion, Send, XCircle } from "lucide-react";
-import type { BrokerIntroductionItem, BrokerPortfolioNotice, EligibleBrokerIntroductionRecipient } from "@/features/broker-introductions/server/broker-introduction.contract";
+import type { BrokerIntroductionItem, BrokerPortfolioNotice } from "@/features/broker-introductions/server/broker-introduction.contract";
 import { acknowledgePortfolioUpdate, createIntroduction, flagPortfolioUpdate, markIntroductionShared, revokeIntroduction } from "@/features/broker-introductions/client/broker-introduction.api";
+import type { DiscoveryPage } from "@/features/broker-introductions/discovery.contract";
+import { ProfileSuggestions } from "./profile-suggestions";
 import styles from "./brokerdesk-customer-detail.module.css";
 
 type CreatedLink = { introductionRef: string; introductionUrl: string; rowVersion: number };
 
-export function BrokerIntroductionPanel({ workspaceRef, relationshipRef, canCreate, eligibleRecipients, initialIntroductions, initialNotices }: {
+export function BrokerIntroductionPanel({ workspaceRef, relationshipRef, canCreate, profiles, initialIntroductions, initialNotices }: {
   workspaceRef: string;
   relationshipRef: string;
   canCreate: boolean;
-  eligibleRecipients: EligibleBrokerIntroductionRecipient[];
+  profiles: DiscoveryPage | null;
   initialIntroductions: BrokerIntroductionItem[];
   initialNotices: BrokerPortfolioNotice[];
 }) {
   const [introductions, setIntroductions] = useState(initialIntroductions);
   const [notices, setNotices] = useState(initialNotices);
+  const [discoveryRevision, setDiscoveryRevision] = useState(0);
   const [created, setCreated] = useState<CreatedLink | null>(null);
   const [pendingTarget, setPendingTarget] = useState("");
   const [pending, setPending] = useState(false);
@@ -58,7 +61,7 @@ export function BrokerIntroductionPanel({ workspaceRef, relationshipRef, canCrea
         rowVersion: result.rowVersion,
         createdAt: new Date().toISOString(),
       }, ...items]);
-      formElement.reset();
+      setDiscoveryRevision(revision => revision + 1);
     } catch (error) { setMessage(error instanceof Error ? error.message : "The introduction could not be created."); }
     finally { setPending(false); }
   }
@@ -86,6 +89,7 @@ export function BrokerIntroductionPanel({ workspaceRef, relationshipRef, canCrea
         ? { ...candidate, status: "revoked", rowVersion: transition.rowVersion }
         : candidate));
       if (created?.introductionRef === item.introductionRef) setCreated(null);
+      setDiscoveryRevision(revision => revision + 1);
     } catch (error) { setMessage(error instanceof Error ? error.message : "The introduction could not be revoked."); }
     finally { setPending(false); }
   }
@@ -121,17 +125,9 @@ export function BrokerIntroductionPanel({ workspaceRef, relationshipRef, canCrea
     </section>}
     <section className={styles.panel}>
       <div className={styles.panelTitle}><Send /><div><h2>Broker introductions</h2><p>Choose another ready customer in this workspace. Both portfolios must be published, and both customers must have completed liveness checks.</p></div></div>
-      {canCreate && eligibleRecipients.length > 0 ? <form className={styles.introductionForm} onSubmit={create}>
-        <label>Introduce this customer to
-          <select className="min-h-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface-muted)] px-3 text-inherit" name="recipientRelationshipRef" required defaultValue="">
-            <option value="" disabled>Select an eligible customer</option>
-            {eligibleRecipients.map((recipient) => <option key={recipient.relationshipRef} value={recipient.relationshipRef}>
-              {[recipient.displayName, recipient.gender, recipient.location].filter(Boolean).join(" · ")}
-            </option>)}
-          </select>
-        </label>
-        <button disabled={pending} type="submit"><Link2 /> {pending ? "Working…" : "Create private introduction"}</button>
-      </form> : <p className={styles.empty}>{canCreate ? "No other active customer with a published portfolio and completed liveness checks is available yet." : "This customer needs an active mandate, a published portfolio and completed liveness checks before introductions can be created."}</p>}
+      {canCreate ? <ProfileSuggestions workspaceRef={workspaceRef} relationshipRef={relationshipRef}
+        initial={profiles} creating={pending} revision={discoveryRevision} onCreate={create} /> :
+        <p className={styles.empty}>An Introduction needs a published profile, a completed liveness check and permission to share.</p>}
       {pending && pendingTarget === "create" && <LoadingStatus compact title="Creating your private introduction" />}
       {created && <div className={styles.createdLink}><strong>Customer-only introduction link</strong>{pending && pendingTarget === "activate" && <LoadingStatus compact title="Activating your private link" />}<code>{created.introductionUrl}</code><button disabled={pending} type="button" onClick={activateAndCopy}><Copy /> Activate and copy</button><small>Only the selected customer can open this link after signing in to VivIntro. Forwarding the URL does not grant anyone else access.</small></div>}
       {message && <p className={styles.notice} role="status">{message}</p>}

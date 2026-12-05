@@ -1300,6 +1300,9 @@ isOneToOne: false
 "enqueue_due_full_view_expiry_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"expire_broker_family_viewer_invitations":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "expire_candidate_liveness_attempts":
 { Args: { "p_limit"?: number }; Returns: number
                            },
@@ -1553,11 +1556,17 @@ isOneToOne: false
 "resolve_approved_portfolio":
 { Args: { "p_share_token": string }; Returns: Json
                            },
+"resolve_broker_discovery_photo":
+{ Args: { "p_actor": string,"p_session_id": string,"p_source_relationship_ref": string,"p_target_ref": string,"p_workspace_ref": string }; Returns: string
+                           },
 "resolve_broker_introduction":
 { Args: { "p_introduction_ref": string,"p_session_token_hash"?: string }; Returns: Json
                            },
 "resolve_broker_introduction_recipients":
 { Args: { "p_source_relationship_ref": string,"p_workspace_ref": string }; Returns: Json
+                           },
+"resolve_broker_introduction_share_brand":
+{ Args: { "p_include_unshared"?: boolean,"p_introduction_ref": string }; Returns: string
                            },
 "resolve_broker_introductions":
 { Args: { "p_relationship_ref": string,"p_workspace_ref": string }; Returns: Json
@@ -1687,6 +1696,9 @@ isOneToOne: false
                            },
 "save_dashboard_draft_transaction":
 { Args: { "p_payload": Json }; Returns: Json
+                           },
+"search_broker_introduction_profiles":
+{ Args: { "p_after"?: string,"p_filters": Json,"p_source_relationship_ref": string,"p_workspace_ref": string }; Returns: Json
                            },
 "send_member_interest_and_share":
 { Args: { "p_message"?: string,"p_revision": string,"p_share_token": string }; Returns: Json

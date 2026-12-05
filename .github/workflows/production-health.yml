@@ -30,16 +30,16 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Checkout released production revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26
       - name: Check private maintenance health
         env:
           PRODUCTION_WORKER_SECRET: ${{ secrets.PRODUCTION_WORKER_SECRET }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test ${#PRODUCTION_WORKER_SECRET} -ge 32 || { echo 'Maintenance health credential is missing'; exit 1; }
-          # stdin keeps the credential out of curl's process arguments and logs.
-          status="$(printf 'Authorization: Bearer %s\n' "$PRODUCTION_WORKER_SECRET" | curl --silent --show-error --max-time 20 --proto '=https' --header @- --output /dev/null --write-out '%{http_code}' https://www.vivintro.com/api/internal/production-health)"
-          test "$status" = 200 || { echo "Maintenance health returned HTTP $status"; exit 1; }
+        run: node scripts/check-production-health.mjs
 
   alert:
     needs: health

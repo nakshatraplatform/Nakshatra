@@ -16,7 +16,6 @@ import {
   Copy,
   Send,
   LockKeyhole,
-  Mail,
   ArrowRight,
   Clock3,
 } from "lucide-react";
@@ -27,9 +26,13 @@ import {
   canCreate,
   isAssigned,
   pairAssessment,
+  familyNotesFor,
+  demoCustomerRef,
+  isCompanyCustomer,
 } from "../lib/sample-data";
 import { Badge, Button, Icon, Modal, Toast, control, Portrait } from "./ui";
 import { screenLink } from "../lib/navigation";
+import { demoAgency, demoDates } from "../lib/demo-config";
 import {
   Customers,
   Today,
@@ -40,6 +43,11 @@ import {
   Settings,
 } from "./workspace-screens";
 import { MatchWorkspace, PairReview } from "./matching";
+import { WorkflowGuide, ParticipantPreview } from "./workflow-preview";
+import { RecordResponse } from "./record-response";
+import { CustomerOnboarding } from "./customer-onboarding";
+import { BrokerFilters } from "./broker-filters";
+import { filterKeys, retiredFilterKeys, locationOptionsFor } from "../lib/broker-filters.mjs";
 
 const navigation = [
   { key: "today", label: "Today", icon: Sun },
@@ -49,6 +57,10 @@ const navigation = [
   { key: "settings", label: "Settings", icon: Settings2 },
 ];
 const allScreens = [
+  "guide",
+  "onboarding",
+  "candidate",
+  "family",
   "today",
   "customers",
   "customer",
@@ -65,29 +77,34 @@ export default function Workspace() {
   const router = useRouter();
   const screen = allScreens.includes(params.get("screen"))
     ? params.get("screen")
-    : "customers";
+    : "guide";
   const [role, setRole] = useState("Admin");
   const [sampleState, setSampleState] = useState("normal");
+  const [simulateActivationFailure, setSimulateActivationFailure] = useState(false);
   const [introductions, setIntroductions] = useState(sampleIntroductions);
   const [modal, setModal] = useState(null);
   const [toast, setToast] = useState("");
   const [invited, setInvited] = useState(false);
+  const [demoStage, setDemoStage] = useState(0);
   const [shareError, setShareError] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [responseComment, setResponseComment] = useState("");
   const [pairReviewed, setPairReviewed] = useState(false);
-  const [inviteError, setInviteError] = useState("");
-  const [familyProposals, setFamilyProposals] = useState({});
   const [customerQuery, setCustomerQuery] = useState("");
   const [matchQuery, setMatchQuery] = useState("");
   const query = screen === "matches" ? matchQuery : customerQuery;
   const setQuery = screen === "matches" ? setMatchQuery : setCustomerQuery;
   const previousScreen = useRef(screen);
   const openerRef = useRef(null);
-  const visibleCustomers = customers.filter((customer) =>
+  const demoCustomers = customers.map((customer) => customer.ref === demoCustomerRef
+    ? { ...customer, readiness: demoStage === 6 ? "ready" : demoStage >= 3 ? "missing" : "invited" }
+    : customer);
+  const demoCustomer = demoCustomers.find((customer) => customer.ref === demoCustomerRef);
+  const visibleCustomers = demoCustomers.filter((customer) =>
     isAssigned(customer, role),
   );
-  const a = customerByRef(params.get("customer"));
-  const b = customerByRef(params.get("candidate") || customers[1].ref);
+  const a = demoCustomers.find((customer) => customer.ref === params.get("customer")) || demoCustomers[0];
+  const b = demoCustomers.find((customer) => customer.ref === params.get("candidate")) || demoCustomers[1];
   const intro =
     introductions.find((item) => item.ref === params.get("intro")) ||
     introductions[0];
@@ -96,7 +113,7 @@ export default function Workspace() {
       isAssigned(customerByRef(item.a), role) &&
       isAssigned(customerByRef(item.b), role),
   );
-  const activeNav = ["customer", "matches", "review"].includes(screen)
+  const activeNav = ["onboarding", "customer", "matches", "review"].includes(screen)
     ? "customers"
     : screen === "introduction"
       ? "introductions"
@@ -118,12 +135,20 @@ export default function Workspace() {
     window.history.replaceState(null, "", `/?${next}`);
   }
 
+  function applyFilters(values) {
+    const next = new URLSearchParams(params.toString());
+    [...filterKeys, ...retiredFilterKeys].forEach((key) => next.delete(key));
+    filterKeys.forEach((key) => { if (values[key]) next.set(key, values[key]); });
+    window.history.replaceState(null, "", `/?${next}`);
+    setModal(null);
+  }
+
   function openModal(value, event) {
     openerRef.current = event?.currentTarget || document.activeElement;
     setConsent(false);
+    setResponseComment("");
     setPairReviewed(false);
     setShareError(false);
-    setInviteError("");
     setModal({ ...value, animate: Boolean(event?.detail) });
   }
   function updateIntro(change) {
@@ -148,7 +173,8 @@ export default function Workspace() {
       ref: `bir_${crypto.randomUUID().replaceAll("-", "")}`,
       a: a.ref,
       b: b.ref,
-      state: "created",
+      state: simulateActivationFailure ? "created" : "shared",
+      noticesQueued: !simulateActivationFailure,
       responseOrder: [],
       responses: { a: "waiting", b: "waiting" },
       shareStates: {
@@ -160,39 +186,48 @@ export default function Workspace() {
       versions: { a: a.version, b: b.version },
       reviewed: true,
       responseOpen: true,
-      deadline: "28 Oct 2026",
+      deadline: demoDates.responseDeadline,
       completeUntil: null,
-      created: "13 Oct",
+      created: demoDates.created,
       creator: "Maya",
     };
     setIntroductions((items) => [item, ...items]);
     setModal(null);
-    setToast("Introduction created. Share with each family separately.");
+    setSimulateActivationFailure(false);
+    setToast(item.noticesQueued ? "Introduction ready. You can now share with each family." : "Introduction saved. Retry activation to make it available.");
     router.push(screenLink("introduction", { intro: item.ref }));
   }
 
+  function retryActivation() {
+    if (!canCreate(role) || intro.state !== "created") return;
+    updateIntro({ state: "shared", noticesQueued: true });
+    setToast("Introduction ready. You can now share with each family.");
+  }
+
   function recordShare(side, state) {
-    if (!canCreate(role) || !["a", "b"].includes(side)) return;
+    if (!canCreate(role) || intro.state === "created" || !["a", "b"].includes(side)) return;
+    const nextState = intro.shareStates?.[side]?.state === "confirmed" ? "confirmed" : state;
     updateIntro({
-      state: intro.state === "created" ? "shared" : intro.state,
       shareStates: {
         ...intro.shareStates,
         [side]: {
-          state,
-          at: state === "confirmed" ? "Just now · broker confirmed" : "Just now",
+          state: nextState,
+          at: intro.shareStates?.[side]?.state === "confirmed"
+            ? intro.shareStates[side].at
+            : "Just now",
         },
       },
     });
     setModal(null);
     setToast(
       state === "confirmed"
-        ? "Shared state confirmed for this side only."
-        : "WhatsApp share initiated. Delivery is not claimed.",
+        ? "Share confirmed for this family."
+        : "WhatsApp preview opened. No message was sent.",
     );
   }
 
   async function copyExample(side) {
-    if (!canCreate(role) || !["a", "b"].includes(side)) return;
+    if (!canCreate(role) || intro.state === "created" || !["a", "b"].includes(side)) return;
     try {
       await navigator.clipboard.writeText(
         `https://vivintro.example.invalid/introductions/${intro.ref}`,
@@ -206,23 +241,26 @@ export default function Workspace() {
     }
   }
 
-  function respond(side, response) {
+  function respond(side, response, brokerRecord = null, comment = "") {
     if (
       !["shared", "declined"].includes(intro.state) ||
       intro.responseOpen === false ||
       intro.responses[side] !== "waiting" ||
-      (response === "interested" && !consent)
+      (response === "interested" && !consent && !brokerRecord?.attested)
     )
       return;
+    const responseRecord = brokerRecord || { recordedBy: "Candidate · signed-in", source: "The candidate", channel: "VivIntro" };
     const responses = { ...intro.responses, [side]: response };
     const mutual = responses.a === "interested" && responses.b === "interested";
     const declined = responses.a === "declined" || responses.b === "declined";
     updateIntro({
       responses,
+      responseRecords: { ...intro.responseRecords, [side]: responseRecord },
+      candidateComments: { ...intro.candidateComments, [side]: comment.trim().slice(0, 500) || null },
       responseOrder: [...(intro.responseOrder || ["a", "b"].filter((participant) => intro.responses[participant] !== "waiting")), side],
       reviewed: false,
       state: declined ? "declined" : mutual ? "mutual" : "shared",
-      completeUntil: mutual ? "12 Nov 2026" : null,
+      completeUntil: mutual ? demoDates.completeUntil : null,
       frozenFamilyViewers: mutual
         ? {
             a: customerByRef(intro.a).familyViewers.filter(
@@ -237,7 +275,7 @@ export default function Workspace() {
     setModal(null);
     setToast(
       mutual
-        ? "Both customers are interested. Their 30-day Complete access has begun."
+        ? "Both customers are interested. Their 30-day Full profile access has begun."
         : "Customer response recorded in the preview.",
     );
   }
@@ -251,9 +289,9 @@ export default function Workspace() {
     changeParam,
     params,
     visibleCustomers,
+    onApplyFilters: applyFilters,
     introductions: visibleIntroductions,
     openModal,
-    familyProposals,
   };
   const sourceUnavailable =
     params.get("customer") &&
@@ -265,6 +303,7 @@ export default function Workspace() {
     params.get("intro") &&
     !introductions.some((item) => item.ref === params.get("intro"));
   const unauthorized =
+    (["candidate", "family"].includes(screen) && (introUnavailable || !isCompanyCustomer(customerByRef(intro.a)) || !isCompanyCustomer(customerByRef(intro.b)))) ||
     (screen === "matches" && a.readiness !== "ready") ||
     (["customer", "matches", "review"].includes(screen) &&
       (sourceUnavailable || !isAssigned(a, role))) ||
@@ -281,7 +320,7 @@ export default function Workspace() {
       >
         Skip to workspace
       </a>
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col bg-navy text-app lg:flex">
+      {!['candidate', 'family'].includes(screen) && <aside className="fixed inset-y-0 left-0 z-20 hidden w-56 flex-col bg-navy text-app lg:flex">
         <Link
           href={screenLink("today")}
           className="flex min-h-24 items-center gap-2 px-6 font-display text-lg font-semibold focus-visible:outline-app"
@@ -292,8 +331,8 @@ export default function Workspace() {
           </span>
         </Link>
         <div className="mx-4 mb-8 rounded-xl border border-app/20 px-4 py-4">
-          <p className="font-medium">Saathi Matchmakers</p>
-          <p className="mt-1 text-xs text-app/80">Your agency workspace</p>
+          <p className="font-medium">{demoAgency.name}</p>
+          <p className="mt-1 text-xs text-app/80">Sample workspace</p>
         </div>
         <nav aria-label="Primary navigation" className="flex-1 space-y-2 px-4">
           {navigation.map(({ key, label, icon }) => (
@@ -321,7 +360,7 @@ export default function Workspace() {
           <Icon as={ShieldCheck} className="mb-2 text-sage" />
           <p className="text-sm">Your customers. Your agency.</p>
           <p className="mt-2 text-xs leading-relaxed text-app/80">
-            Customer portfolios stay owned and controlled by each person.
+            Customer profiles stay owned and controlled by each person.
           </p>
         </div>
         <div className="flex items-center gap-2 border-t border-app/20 p-6">
@@ -329,26 +368,28 @@ export default function Workspace() {
             MK
           </span>
           <div>
-            <p className="text-sm font-medium">Maya Kapoor</p>
+            <p className="text-sm font-medium">Demo advisor</p>
             <p className="text-xs text-app/80">{role} preview</p>
           </div>
         </div>
-      </aside>
-      <div className="lg:ml-56">
+      </aside>}
+      <div className={['candidate', 'family'].includes(screen) ? '' : 'lg:ml-56'}>
         <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-structure bg-app/95 px-4 py-2 backdrop-blur-sm sm:px-8 lg:min-h-20">
           <div className="flex min-w-0 items-center gap-2">
             <Icon as={HeartHandshake} className="lg:hidden" />
             <span className="hidden text-muted sm:inline">
-              Saathi Matchmakers
+              {demoAgency.name}
             </span>
             <Icon as={ChevronRight} className="hidden text-muted sm:block" />
             <span className="font-medium">
-              {navigation.find((item) => item.key === activeNav)?.label}
+              {navigation.find((item) => item.key === activeNav)?.label || (screen === 'guide' ? 'Workflow guide' : screen === 'candidate' ? 'Candidate preview' : 'Family preview')}
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="hidden rounded-full border border-structure px-2 py-1 text-xs text-muted min-[360px]:inline">
-              NAK-208 · Sample data
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Button href={screenLink("guide")} className="px-2 sm:px-4">Workflow guide</Button>
+            <Button onClick={(event) => openModal({ type: "reset" }, event)} className="px-2 sm:px-4">Reset demo</Button>
+            <span className="hidden rounded-full border border-structure px-2 py-1 text-xs text-muted sm:inline">
+              Demo · Sample profiles
             </span>
             <Button
               onClick={(event) => openModal({ type: "controls" }, event)}
@@ -360,6 +401,11 @@ export default function Workspace() {
             </Button>
           </div>
         </header>
+        <div className="border-b border-sand bg-sand/25 px-4 py-3 text-sm leading-relaxed sm:px-8" aria-label="Demo notice">
+          <strong>Guided demo · no live actions.</strong> Workspace: {demoAgency.name}.
+          {" "}Rahul’s public profile is used with permission; other customers are fictional.
+          {" "}Filters use sample data. Sign-in, sharing and access are simulated. No messages are sent.
+        </div>
         <main
           id="main-content"
           className={`mx-auto max-w-[1440px] px-4 pb-[calc(192px+env(safe-area-inset-bottom))] pt-8 sm:px-8 lg:pb-16 ${screen === "matches" || screen === "review" ? "lg:px-6" : ""}`}
@@ -382,6 +428,23 @@ export default function Workspace() {
             </div>
           ) : (
             <>
+              {screen === "guide" && <WorkflowGuide introductions={introductions} demoCustomer={demoCustomer} />}
+              {screen === "onboarding" && <CustomerOnboarding customer={demoCustomer} stage={demoStage} canInvite={role === "Admin"}
+                onAdvance={() => {
+                  if (demoStage === 0 && role !== "Admin") return;
+                  setDemoStage((stage) => Math.min(stage + 1, 6));
+                  setInvited(demoStage < 5);
+                }} />}
+              {["candidate", "family"].includes(screen) && (
+                <ParticipantPreview
+                  mode={screen} intro={intro} introductions={introductions}
+                  side={params.get("side") === "b" ? "b" : "a"}
+                  access={params.get("access") || "current"}
+                  onAccess={(value) => changeParam("access", value)}
+                  onOpen={(ref, side) => router.push(screenLink(screen, { intro: ref, side }))}
+                  openModal={openModal}
+                />
+              )}
               {screen === "today" && (
                 <Today {...sharedProps} invited={invited} />
               )}
@@ -402,6 +465,7 @@ export default function Workspace() {
                 <IntroductionDetail
                   {...sharedProps}
                   intro={intro}
+                  retryActivation={retryActivation}
                   markReviewed={() => {
                     updateIntro({ reviewed: true });
                     setToast("Response marked as reviewed.");
@@ -414,7 +478,7 @@ export default function Workspace() {
           )}
         </main>
       </div>
-      <nav
+      {!['candidate', 'family'].includes(screen) && <nav
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-structure bg-app px-2 pb-[env(safe-area-inset-bottom)] shadow-float lg:hidden"
       >
@@ -433,7 +497,7 @@ export default function Workspace() {
             )}
           </Link>
         ))}
-      </nav>
+      </nav>}
       <Toast message={toast} onDismiss={dismissToast} />
       <Modal
         open={Boolean(modal)}
@@ -449,9 +513,9 @@ export default function Workspace() {
         {modal?.type === "controls" && (
           <div className="space-y-4">
             <p className="rounded-lg border border-structure p-4 text-sm leading-relaxed text-muted">
-              This is a fictional workspace. Actions stay in this browser
-              session. Matching checks are a policy proposal, and messages are
-              never sent.
+              This agency-specific sample workspace does not register or verify
+              the business. Actions stay in this browser session. Matching is
+              simulated; there are no live checks or outgoing messages.
             </p>
             <label className="grid gap-2">
               <span className="font-medium">View workspace as</span>
@@ -485,6 +549,12 @@ export default function Workspace() {
                 <option value="long">Long customer name</option>
               </select>
             </label>
+            <label className="flex items-center gap-3 text-sm">
+              <input type="checkbox" className="h-5 w-5 accent-navy"
+                checked={simulateActivationFailure}
+                onChange={(event) => setSimulateActivationFailure(event.target.checked)} />
+              Simulate activation failure for the next Introduction
+            </label>
             <p className="text-xs leading-relaxed text-muted">
               Advisor, Coordinator and Viewer show Maya’s assigned customers.
               These controls demonstrate UX differences, not production
@@ -499,129 +569,28 @@ export default function Workspace() {
             </Button>
           </div>
         )}
-        {modal?.type === "invite" && (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              const email = new FormData(event.currentTarget).get("email");
-              if (!String(email).includes("@")) {
-                setInviteError("Enter the customer’s exact email address.");
-                return;
-              }
-              setInvited(true);
+        {modal?.type === "reset" && <div className="space-y-4">
+          <p className="leading-relaxed">Restart the local demo from the beginning? Sample Introductions, notes, decisions and Rahul’s simulated setup will return to their initial state. This does not change the live application.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button onClick={() => setModal(null)}>Keep reviewing</Button>
+            <Button variant="primary" onClick={() => {
+              setIntroductions(sampleIntroductions);
+              setDemoStage(0);
+              setInvited(false);
+              setRole("Admin");
+              setSampleState("normal");
+              setSimulateActivationFailure(false);
+              setCustomerQuery("");
+              setMatchQuery("");
               setModal(null);
-              setToast("Sample invitation prepared. No email was sent.");
-            }}
-            className="space-y-4"
-          >
-            <label className="grid gap-2">
-              <span className="font-medium">Customer’s exact email</span>
-              <input
-                className={control}
-                name="email"
-                type="email"
-                required
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="customer@example.com"
-                aria-describedby="invite-help invite-error"
-              />
-            </label>
-            <p id="invite-help" className="text-sm leading-relaxed text-muted">
-              The customer signs in with this email, accepts your agency
-              relationship, and publishes their own VivIntro portfolio. The
-              invitation expires in 7 days.
-            </p>
-            <p id="invite-error" role="alert" className="text-navy">
-              {inviteError}
-            </p>
-            <button
-              type="submit"
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 font-medium text-app"
-            >
-              <Icon as={Mail} />
-              Prepare invitation
-            </button>
-          </form>
-        )}
-        {modal?.type === "filters" && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              { key: "ageBand", label: "Age", values: ["26–29", "30–34"] },
-              {
-                key: "heightBand",
-                label: "Height",
-                values: ["Below 175 cm", "175 cm or taller"],
-              },
-              {
-                key: "diet",
-                label: "Diet",
-                values: ["Vegetarian", "Non-vegetarian"],
-              },
-              {
-                key: "manglik",
-                label: "Manglik status",
-                values: ["Manglik", "Not Manglik", "Not provided"],
-              },
-              {
-                key: "region",
-                label: "State / region",
-                values: ["Maharashtra", "Karnataka", "Gujarat", "Texas"],
-              },
-              {
-                key: "marital",
-                label: "Marital status",
-                values: ["Never married", "Previously married"],
-              },
-              {
-                key: "community",
-                label: "Community",
-                values: ["Brahmin", "Jain"],
-              },
-              {
-                key: "subCaste",
-                label: "Sub-caste",
-                values: ["Deshastha", "Konkanastha", "Not provided"],
-              },
-              {
-                key: "visa",
-                label: "Residence / relocation",
-                values: [
-                  "Lives in India",
-                  "Open to relocating",
-                  "US work visa",
-                ],
-              },
-            ].map(({ key, label, values }) => (
-              <label key={key} className="grid gap-2">
-                <span className="font-medium">{label}</span>
-                <select
-                  name={key}
-                  className={control}
-                  value={params.get(key) || "any"}
-                  onChange={(event) => changeParam(key, event.target.value)}
-                >
-                  <option value="any">Any</option>
-                  {values.map((value) => (
-                    <option key={value}>{value}</option>
-                  ))}
-                </select>
-              </label>
-            ))}
-            <p className="text-sm leading-relaxed text-muted sm:col-span-2">
-              Search filters narrow this view. They do not override consent,
-              readiness, duplicate-pair or compatibility checks. Gotra is
-              checked for the pair under the draft policy.
-            </p>
-            <Button
-              variant="primary"
-              onClick={() => setModal(null)}
-              className="sm:col-span-2"
-            >
-              Show results
-            </Button>
+              setToast("Demo reset. Start with Rahul’s invitation.");
+              router.push(screenLink("guide"));
+            }}>Restart demo</Button>
           </div>
-        )}
+        </div>}
+        {modal?.type === "filters" && <BrokerFilters params={params}
+          locations={locationOptionsFor(visibleCustomers.filter((person) => person.readiness === "ready"))}
+          onApply={applyFilters} />}
         {modal?.type === "create" && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -643,23 +612,23 @@ export default function Workspace() {
             <ul className="space-y-2 text-sm leading-relaxed">
               <li className="flex gap-2">
                 <Icon as={Check} />
-                Both portfolios are saved as they are at creation.
+                Both profiles are saved as they are at creation.
               </li>
               <li className="flex gap-2">
                 <Icon as={Clock3} />
-                Each customer has 15 days to respond.
+                Both candidates are notified when the Introduction is active. Each has 15 days to respond.
               </li>
               <li className="flex gap-2">
                 <Icon as={LockKeyhole} />
                 Each customer and their active, candidate-authorized Family
-                Viewers can open the opposite Broker Standard Profile.
+                Viewers can open the opposite Profile preview.
               </li>
             </ul>
             <div className="rounded-xl border border-structure p-4 text-sm leading-relaxed text-muted">
               If both confirm Interested, each receives the other’s Complete
-              Portfolio, including Protected Contact, for 30 days. Eligible
-              Family Viewers are frozen at that moment. Your broker view
-              remains Broker Standard.
+              Profile, including contact details, for 30 days. Eligible
+              Family viewing permission is fixed when both choose Interested. Your broker view
+              remains Profile preview.
             </div>
             <label className="flex items-start gap-4 rounded-xl border border-structure p-4">
               <input
@@ -686,22 +655,20 @@ export default function Workspace() {
         )}
         {modal?.type === "share" && (
           <div className="space-y-4">
-            <div className="rounded-xl border border-structure p-4">
-              <p className="mb-2 text-xs font-medium text-muted">
-                Message preview
-              </p>
-              <p className="text-sm leading-relaxed">
-                Saathi Matchmakers has a private VivIntro Introduction for {customerByRef(intro[modal.side]).name}.
-                Sign in to review using the private link below.
-              </p>
-              <code className="mt-4 block break-all text-xs leading-relaxed text-muted">
-                https://vivintro.example.invalid/introductions/{intro.ref}
-              </code>
-            </div>
-            <p className="text-sm leading-relaxed text-muted">
-              Forwarding the URL gives anyone else no access. Share this in the
-              existing WhatsApp group for this customer and family.
-            </p>
+            <section aria-label="WhatsApp link preview" className="overflow-hidden rounded-xl border border-structure">
+              <div className="bg-sage/30 p-4">
+                <p className="font-display font-semibold">{demoAgency.name}</p>
+                <p className="mt-1 text-sm">Private marriage introduction</p>
+                <p className="mt-1 text-xs text-muted">Sign in to review the profile</p>
+              </div>
+              <div className="p-4 text-sm leading-relaxed">
+                <p>A new marriage introduction is ready for your family. Open the private VivIntro link to review the profile.</p>
+                <code className="mt-4 block break-all text-xs leading-relaxed text-muted">
+                  https://vivintro.example.invalid/introductions/{intro.ref}
+                </code>
+              </div>
+            </section>
+            <p className="text-sm font-medium">Choose the family group in WhatsApp and tap Send.</p>
             <div className="rounded-xl bg-sand/30 p-4 text-sm">
               <p className="font-medium">
                 {intro.shareStates?.[modal.side]?.state === "confirmed"
@@ -711,8 +678,7 @@ export default function Workspace() {
                     : "Not shared with this side"}
               </p>
               <p className="mt-1 leading-relaxed text-muted">
-                Opening a WhatsApp share sheet does not prove delivery or that
-                the intended group was selected. No message is sent here.
+                This demo simulates opening WhatsApp. Confirm sharing after you send the message.
               </p>
             </div>
             {shareError && (
@@ -742,7 +708,7 @@ export default function Workspace() {
                 onClick={() => recordShare(modal.side, "confirmed")}
                 className="w-full"
               >
-                Mark shared after confirming
+                I shared with this family
               </Button>
             )}
           </div>
@@ -753,19 +719,14 @@ export default function Workspace() {
             onSubmit={(event) => {
               event.preventDefault();
               const data = new FormData(event.currentTarget);
-              const customerRef = modal.customerRef;
               const proposal = {
                 name: String(data.get("name") || "").trim(),
                 relationship: String(data.get("relationship") || "").trim(),
                 status: "proposed",
               };
               if (!proposal.name || !proposal.relationship) return;
-              setFamilyProposals((current) => ({
-                ...current,
-                [customerRef]: [...(current[customerRef] || []), proposal],
-              }));
               setModal(null);
-              setToast("Family viewer proposed. Candidate approval is still required.");
+              setToast("Proposal received. The candidate manages authorization in VivIntro.");
             }}
           >
             <div className="grid gap-4 sm:grid-cols-2">
@@ -788,10 +749,6 @@ export default function Workspace() {
                 <span className="font-medium">Google email</span>
                 <input name="email" type="email" required className={control} />
               </label>
-              <label className="grid gap-2 sm:col-span-2">
-                <span className="font-medium">WhatsApp number (optional)</span>
-                <input name="phone" type="tel" className={control} />
-              </label>
             </div>
             <p className="rounded-xl bg-sage/20 p-4 text-sm leading-relaxed">
               This creates a proposal only. It grants no access. The candidate
@@ -808,11 +765,13 @@ export default function Workspace() {
             className="space-y-4"
             onSubmit={(event) => {
               event.preventDefault();
+              if (!["shared", "declined"].includes(intro.state) || intro.responseOpen === false) return;
               const data = new FormData(event.currentTarget);
               const update = {
                 status: String(data.get("status")),
                 source: String(data.get("source") || "Family"),
                 channel: String(data.get("channel")),
+                comment: String(data.get("comment") || "").trim(),
                 at: "Just now",
               };
               updateIntro({
@@ -820,6 +779,10 @@ export default function Workspace() {
                   ...intro.familyUpdates,
                   [modal.side]: update,
                 },
+                familyNotes: [
+                  ...familyNotesFor(intro),
+                  { ...update, side: modal.side },
+                ],
               });
               setModal(null);
               setToast("Family update recorded separately from the candidate decision.");
@@ -854,8 +817,8 @@ export default function Workspace() {
               <textarea name="comment" maxLength={500} rows={3} className={control} />
             </label>
             <p className="rounded-xl border border-sand bg-sand/20 p-4 text-sm leading-relaxed">
-              This does not submit Interested or Decline. Only the signed-in
-              candidate can make the final decision.
+              This saves conversation context only. Use Record decision when
+              the candidate or a parent they authorized gives a final response.
             </p>
             <Button type="submit" variant="primary" className="w-full">
               Record family update
@@ -878,28 +841,32 @@ export default function Workspace() {
                 setToast("Introduction revoked in this preview.");
               }}
             >
-              Revoke this Introduction
+              End this Introduction
             </Button>
           </div>
         )}
         {modal?.type === "response" && (
           <div className="space-y-4">
             <div className="rounded-xl border border-sand bg-sand/20 p-4 text-sm leading-relaxed">
-              <p className="font-medium">Candidate-session simulation</p>
+              <p className="font-medium">Candidate preview</p>
               <p className="mt-1 text-muted">
-                This exists only to review the end-to-end wireframe. A broker
-                cannot submit or change a candidate response in production.
+                This represents the candidate’s own signed-in response. Brokers
+                use the separate Record decision form for an off-app response.
               </p>
             </div>
             <Badge state="neutral">
               Simulating {customerByRef(intro[modal.side]).name}’s signed-in view
             </Badge>
             <p className="text-sm leading-relaxed">
-              Saathi Matchmakers introduced you to{" "}
+              {demoAgency.name} introduced you to{" "}
               {customerByRef(intro[modal.side === "a" ? "b" : "a"]).name}. You
               choose independently. Your response cannot be changed after
               submission.
             </p>
+            <label className="grid gap-2 font-medium">Comment for your broker (optional)
+              <textarea aria-label="Comment for your broker (optional)" className={`${control} min-h-24 w-full py-3`} maxLength={500} value={responseComment} onChange={(event) => setResponseComment(event.target.value)} />
+              <span className="text-xs font-normal text-muted">Only you and the broker’s authorized team see this comment.</span>
+            </label>
             <label className="flex items-start gap-4 rounded-xl border border-structure p-4">
               <input
                 type="checkbox"
@@ -908,30 +875,41 @@ export default function Workspace() {
                 className="mt-1 h-6 w-6 shrink-0 accent-navy"
               />
               <span className="text-sm leading-relaxed">
-                I understand that if we both choose Interested, we will each see
-                the other’s Complete Portfolio, including Protected Contact, for
-                30 days. The other candidate currently has {customerByRef(
+                I agree that if we both choose Interested, my Full profile,
+                including contact details, will be available for 30 days to the
+                other candidate and their eligible Family Viewers. I will receive
+                the same access to their profile. The other candidate currently has {customerByRef(
                   intro[modal.side === "a" ? "b" : "a"],
-                ).familyViewers.filter((viewer) => viewer.status === "active").length} authorized family viewer(s), with a maximum of three. Their eligible viewers are fixed when mutual interest begins. There is no later contact-approval step.
+                ).familyViewers.filter((viewer) => viewer.status === "active").length} authorized family viewer(s), with a maximum of three. Their eligible viewers are fixed when both choose Interested. There is no later contact-approval step.
               </span>
             </label>
             <div className="grid grid-cols-2 gap-4">
               <Button
                 variant="rose"
-                onClick={() => respond(modal.side, "declined")}
+                onClick={() => respond(modal.side, "declined", null, responseComment)}
               >
-                Simulate Decline
+                Not interested
               </Button>
               <Button
                 variant="primary"
                 disabled={!consent}
-                onClick={() => respond(modal.side, "interested")}
+                onClick={() => respond(modal.side, "interested", null, responseComment)}
               >
-                Simulate Interested
+                Interested
                 <Icon as={ArrowRight} />
               </Button>
             </div>
           </div>
+        )}
+        {modal?.type === "recordResponse" && (
+          <RecordResponse
+            candidate={customerByRef(intro[modal.side])}
+            opposite={customerByRef(intro[modal.side === "a" ? "b" : "a"])}
+            onRecord={(response, record) => {
+              if (!canCreate(role)) return;
+              respond(modal.side, response, { ...record, attested: true });
+            }}
+          />
         )}
         {modal?.type === "info" && (
           <div className="space-y-4">
@@ -956,14 +934,15 @@ function modalTitle(modal, a, b) {
   if (!modal) return "Workspace dialog";
   return {
     controls: "Review the prototype",
-    invite: "Invite a customer",
-    filters: "Refine your view",
+    reset: "Reset this demo?",
+    filters: "Find profiles",
     create: `Introduce ${a.name.split(" ")[0]} and ${b.name.split(" ")[0]}`,
     share: modal.title || "Share with customer",
     familyProposal: "Propose a family viewer",
     familyUpdate: modal.title || "Record a family update",
     revoke: "Revoke access?",
-    response: "Simulate a candidate response",
+    response: "Your decision",
+    recordResponse: "Record a decision",
     info: modal.title || "About this action",
   }[modal.type];
 }
@@ -971,14 +950,15 @@ function modalDescription(modal) {
   return (
     {
       controls: "Choose a role or an exception state to explore.",
-      invite: "Connect one customer-owned portfolio with your agency.",
-      filters: "Keep the facts that matter to this search close at hand.",
+      reset: "Only local sample state is cleared.",
+      filters: "Choose any of the six filters. All are optional.",
       create: "One pair. Two independent customer decisions.",
-      share: "Record sharing for one customer side without claiming delivery.",
+      share: "Review the message for this family.",
       familyProposal: "The candidate remains in control of who receives access.",
       familyUpdate: "A family conversation is not the candidate’s final response.",
       revoke: "This affects both participants immediately.",
       response: "Preview of the customer’s VivIntro response screen.",
+      recordResponse: "A final response from the candidate or a parent they authorized.",
       info: "A little context before your next step.",
     }[modal?.type] || ""
   );

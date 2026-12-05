@@ -157,7 +157,38 @@ try {
     "overlapping primary changes must leave exactly one primary");
   assert.equal(await query(`select (viewer_ref='${refs.second}')::text from app_private.candidate_family_viewers where candidate_id='${ids.candidate}' and status='active' and role='primary'`), "true",
     "the serialized later primary change must win deterministically");
-  process.stdout.write("Family Viewer concurrency passed: three-viewer cap and sole-primary invariant survived overlapping transactions.\n");
+
+  await query(`update app_private.candidate_family_viewer_invitations
+    set created_at=now()-interval '8 days',expires_at=now()-interval '1 day' where id='${ids.invitation4}'`);
+  const heldCandidate = session(`family-expiry-lock-${ids.candidate}`);
+  heldCandidate.send(`begin;
+    select id from public.candidates where id='${ids.candidate}' for update;
+    \\echo CANDIDATE_LOCKED`);
+  await heldCandidate.marker("CANDIDATE_LOCKED");
+  const scrub = () => query(`begin; set local lock_timeout='750ms';
+    set local role service_role; set local request.jwt.claims='{"role":"service_role"}';
+    select public.expire_broker_family_viewer_invitations(); commit;`);
+  assert.equal(await scrub(), "0", "maintenance skips a candidate held by roster work");
+  assert.equal(await query(`select status from app_private.candidate_family_viewers where id='${ids.pending4}'`),
+    "pending_verification", "maintenance must leave the locked roster unchanged");
+  heldCandidate.send("commit;");
+  await heldCandidate.finish();
+  // Account deletion may hold the invitation before touching the candidate.
+  const heldInvitation = session(`family-expiry-invitation-${ids.candidate}`);
+  heldInvitation.send(`begin;
+    select id from app_private.candidate_family_viewer_invitations where id='${ids.invitation4}' for update;
+    \\echo INVITATION_LOCKED`);
+  await heldInvitation.marker("INVITATION_LOCKED");
+  assert.equal(await scrub(), "0", "maintenance skips an invitation locked by deletion");
+  heldInvitation.send("commit;");
+  await heldInvitation.finish();
+  assert.equal(await scrub(), "1", "the next batch scrubs the skipped expired invitation");
+  assert.equal(await scrub(), "0", "a recovery batch does not scrub the same invitation twice");
+  assert.equal(await query(`select count(*) from app_private.candidate_family_viewers
+    where candidate_id='${ids.candidate}' and status='active' and revoked_at is null`),
+    "3", "invitation expiry never revokes an active Family Viewer");
+
+  process.stdout.write("Family Viewer concurrency passed: roster limits and primary selection serialized, and expiry skipped a busy candidate then recovered.\n");
 } finally {
   for (const child of live) { child.stdin.destroy(); child.kill(); }
 }

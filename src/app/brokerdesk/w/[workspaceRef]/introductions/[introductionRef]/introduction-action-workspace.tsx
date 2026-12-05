@@ -19,7 +19,7 @@ const eventLabels: Record<IntroductionAction["timeline"][number]["type"], string
 };
 const dateLabel = (date: string) => new Date(date).toLocaleString();
 
-export function IntroductionActionWorkspace({ workspaceRef, initial }: { workspaceRef: string; initial: IntroductionAction }) {
+export function IntroductionActionWorkspace({ workspaceRef, initial, companyName }: { workspaceRef: string; initial: IntroductionAction; companyName?: string }) {
   const [data, setData] = useState(initial);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
@@ -68,7 +68,12 @@ export function IntroductionActionWorkspace({ workspaceRef, initial }: { workspa
       setData(current => ({ ...current, sides: current.sides.map(item => item.side === side.side ? { ...item, shareState: result.shareState, rowVersion: result.rowVersion } : item) }));
       const url = createCanonicalAppUrl(`/introductions/${data.introductionRef}`, window.location.href);
       if (delivery === "copy") await navigator.clipboard.writeText(url);
-      if (popup) popup.location.replace(`https://wa.me/?text=${encodeURIComponent(`${action === "remind" ? "A reminder to review" : "Please review"} your private VivIntro Introduction. Sign in with your own account to open it.\n${url}`)}`);
+      if (popup) {
+        const title = action === "remind" ? "Reminder: your private marriage introduction" : "Your private marriage introduction";
+        const company = companyName?.replace(/\s+/g, " ").trim();
+        const caption = [company, title, "Sign in to VivIntro to see the profile and respond.", url].filter(Boolean).join("\n\n");
+        popup.location.replace(`https://wa.me/?text=${encodeURIComponent(caption)}`);
+      }
       const success = delivery === "manual" ? "Your sharing confirmation was recorded."
         : delivery === "copy" ? "Link copied. Send it in this family's trusted conversation."
           : action === "remind" ? "WhatsApp opened for your reminder. Send the message there." : "WhatsApp opened. Choose the correct family conversation and send the message.";

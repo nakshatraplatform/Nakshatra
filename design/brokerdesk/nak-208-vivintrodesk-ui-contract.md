@@ -1,13 +1,30 @@
 # NAK-208 VivIntroDesk UI system and clickable wireframes
 
-Status: active design contract, 22 October 2026
+Status: active design contract; broker-facing vocabulary approved 29 November 2026.
+The agency-specific local demo was checked on 28 November. Vocabulary approval
+does not mean that production UI wording or permissions have been migrated.
 
 Prototype: [`design/prototypes/nak-200-stage-b`](../prototypes/nak-200-stage-b/README.md)
 
 The prototype directory retains its historical Stage B path so earlier review
-links remain valid. Current work belongs to
-`feat/nak-208-vivintrodesk-ui-wireframes`. NAK-200 is reserved for the V3
-consent and RBAC foundation.
+links remain valid. The original NAK-208 branch is merged. The November refresh
+is local review work alongside the pending NAK-207 branch. NAK-200 is reserved
+for the V3 consent and RBAC foundation.
+
+29 November implementation: the local demo has six broker filters: Gender,
+Height range, Current location, Highest qualification, Rashi and Nakshatra.
+Rashi is confirmed. All filters default to Any; single selections combine with
+AND, height bounds are inclusive and reversed ranges are rejected. Changes
+apply on Show profiles; cancel preserves previous filters. Gotra is neither a
+filter nor a decision factor for broker creation. Customers decide and may
+comment. This company serves Arya Vysya customers; do not impose this on B2C.
+See the [current filter contract](../../docs/vivintrodesk-matching-criteria-contract.md).
+
+## First build slice, 2 December
+
+The [Introduction workflow wireframe](./vivintrodesk-introduction-workflow-wireframe.md)
+covers one-click creation and activation, sample notices, separate WhatsApp
+sharing, and recovery when the saved Introduction needs activation.
 
 ## Purpose
 
@@ -20,6 +37,45 @@ decisions without relying on Excel for state.
 This work changes no production route, database object, authorization rule,
 notification provider, or customer data. Every sample person and event is
 fictional.
+
+Exception authorized by the owner on 17 November: Rahul's publicly shared
+profile fields and portrait may anchor the single-broker demo. Counterpart
+profiles, mandates, verification events and Introductions remain fictional.
+The sample workspace is called VivIntro Matchmaking Centre. All staff roles are simulated.
+Private fields are placeholders. The invitation/readiness storyboard
+simulates customer sign-in, mandate consent, portfolio review, liveness and
+publication. Only its final stage enables Rahul's demo Introduction actions.
+Reset restores initial local state. No live provider or production call occurs.
+
+## Approved broker-facing vocabulary, 29 November
+
+The owner approved these display labels. Keep technical domain names, API
+contracts, stored states and existing B2C copy unchanged until an explicitly
+scoped implementation. Approval of wording does not settle the repository split,
+three-role permission mapping or unresolved matching policies.
+
+| Internal/current term | Broker-facing label |
+| --- | --- |
+| Workspace / tenant | Your company |
+| Portfolio | Profile |
+| Mandate | Permission to share |
+| Readiness | Ready / Needs details |
+| Broker Standard Profile | Profile preview |
+| Complete Portfolio | Full profile |
+| Record family update | Add a note |
+| Record response | Record decision |
+| Awaiting response | Waiting for reply |
+| Mutual interest | Both interested |
+| Revoked | Access ended |
+| Disclosure version | Profile version, only where useful |
+
+Keep Introduction as the workflow name and Find profiles for discovery.
+Notes and final decisions stay separate. Profile preview explains that contact
+and financial details are hidden. Full profile preserves the approved projection
+and 30-day consent meaning; the label never grants additional fields or access.
+Use short action labels and explain failures in plain language. Show the
+contact-sharing consequence where Interested is recorded. Demo notices remain
+visible; long technical explanations belong in presenter/help details.
 
 ## Product authority
 
@@ -35,8 +91,9 @@ must preserve these rules:
 - a broker may propose a family member but cannot authorize that person;
 - the candidate may respond directly, and a scoped broker may record an off-app decision from the candidate or their authorized parent under NAK-205;
 - informal family reports remain operational context. Interested requires explicit consent to mutual Complete Portfolio and Protected Contact disclosure;
-- any response controls inside this standalone prototype are visibly labelled
-  candidate-session simulations. Broker runtime uses a separately labelled recording form with the source, channel and attestation;
+- candidate response controls appear in the separate candidate preview.
+  The broker workspace uses Record decision, with source, channel, private note
+  and explicit attestation. An informal family note does not submit a decision;
 - A-side and B-side WhatsApp sharing are tracked independently;
 - Broker Standard excludes Protected Contact, financial and restricted data;
 - mutual interest starts one 30-day Complete access period;
@@ -177,7 +234,7 @@ flowchart TD
   I --> K[Track B-side share state]
   J --> L[Record optional family report]
   K --> L
-  L --> M[Wait for candidate decisions]
+  L --> M[Candidate responds in app OR broker records authorized off-app decision]
   M --> N{Both Interested?}
   N -- No --> O[Wait, decline, revoke or expire]
   N -- Yes --> P[Start 30-day Complete access and freeze eligible viewers]
@@ -199,7 +256,7 @@ sequenceDiagram
   V->>F: Send family invitation after approval
   F->>V: Continue with matching Google account
   V-->>C: Family Viewer active
-  V-->>B: Show setup status for this relationship only
+  V-->>B: Show permitted active-viewer count only
 ```
 
 ## Page contract
@@ -208,12 +265,21 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | Today | What should I work on now? | Open next relationship | Empty, loading, error, overdue, expiring |
 | Customers | Who is represented here? | Invite customer | Invited, incomplete, ready, paused, mandate ended |
-| Customer detail | Is this customer ready and who helps them? | Find matches | V2 consent, no viewers, pending proposal, full roster |
+| Customer detail | Is this customer ready? | Find matches | V2 consent, active-viewer count, generic proposal acknowledgement, full roster |
 | Find matches | Who can be considered? | Review pair | Missing data, blocked rule, duplicate pair, no results |
 | Pair review | What should I verify before introducing them? | Create Introduction | Version difference, missing fact, authorization loss |
 | Introduction workspace | What happened and what should happen next? | State-dependent side action | One-side shared, failed reminder, family report conflict, revoke, expire |
 | Team | Who can do what? | Manage permitted access | Suspended, pending invitation, insufficient capability |
 | Settings | How is this workspace configured? | Save bounded setting | Reauthentication and permission failure |
+| Workflow guide (review only) | How does the whole process fit together? | Explore one step | Sample-data and reset explanation |
+| Candidate preview (review only) | What can I review and decide? | Review and respond | One response, mutual, expired, revoked, paused, renewed |
+| Family preview (review only) | What can I help review? | Read available portfolio | Read only, removed, added after mutual, unrelated account |
+
+The broker sees no family roster identities, invitation statuses or proposal
+history. Candidate and family preview screens are separate fictional sessions,
+not additional broker permissions. Reviewers can switch A/B accounts and access
+scenarios explicitly. The 15-day response deadline does not close a valid
+30-day Complete window. Renewing a paused mandate never restores old access.
 
 ## URL and state contract
 
