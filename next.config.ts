@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import path from "node:path";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { sentryEnvironment, sentryIngestOrigin } from "./src/lib/observability/sentry-config.runtime.mjs";
 
@@ -68,11 +67,12 @@ const nextConfig: NextConfig = {
   output: resolveOutputMode(),
   // Keep unrelated page styles out of the first-load portfolio stylesheet.
   experimental: {
+    agentUpgrade: "security",
     cssChunking: { type: "graph", requestCost: 5000 },
   },
   poweredByHeader: false,
   turbopack: {
-    root: path.resolve(__dirname),
+    root: process.cwd(),
   },
   images: {
     remotePatterns: [

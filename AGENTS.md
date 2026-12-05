@@ -230,3 +230,11 @@ relationships and `graphify explain "<concept>"` for focused concepts. Dirty
 graph files are expected after hooks or incremental updates and are not a reason
 to skip Graphify. After modifying code, run `graphify update .` to keep the AST
 graph current without API usage.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

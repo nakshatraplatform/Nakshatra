@@ -1,0 +1,14 @@
+@property --landing-wave-edge {
+  syntax: "<percentage>";
+  initial-value: -15%;
+  inherits: false;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .revealing {
+    --wave-base: color-mix(in srgb, currentColor 35%, transparent);
+    background: var(--landing-wave-layers);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}

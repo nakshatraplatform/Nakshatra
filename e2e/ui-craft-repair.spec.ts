@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("phone captures preserve their complete viewport inside the hardware", async ({ page }, testInfo) => {
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 932, height: 430 }]) {
+test("only the mobile hero crops the profile capture", async ({ page }, testInfo) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 620, height: 844 }, { width: 621, height: 844 }, { width: 932, height: 430 }]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
     const hero = page.locator("#top figure img");
@@ -23,6 +23,12 @@ test("phone captures preserve their complete viewport inside the hardware", asyn
           naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
           fit: getComputedStyle(image).objectFit };
       });
+      if (image === hero && viewport.width <= 620) {
+        expect(dimensions.fit).toBe("cover");
+        expect(Math.abs(dimensions.width / dimensions.height - 1 / 1.55)).toBeLessThan(0.002);
+        await expect(image).toHaveCSS("object-position", "50% 100%");
+        continue;
+      }
       expect(dimensions.fit).toBe("contain");
       expect(Math.abs(dimensions.screenWidth / dimensions.screenHeight - 0.5)).toBeLessThan(0.002);
       expect(Math.abs(dimensions.width / dimensions.height - dimensions.naturalWidth / dimensions.naturalHeight)).toBeLessThan(0.002);

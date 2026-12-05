@@ -17,11 +17,15 @@ export function AnanyaPhoneFrame({ children }: { children: ReactNode }) {
 }
 
 /** A capture of the real public renderer, not an invented application screen. */
-export function AnanyaPhone({ screen = 0, priority = false }: { screen?: number; priority?: boolean }) {
+export function AnanyaPhone({ screen = 0, priority = false, hero = false }: { screen?: number; priority?: boolean; hero?: boolean }) {
   const capture = ananyaScreens[screen];
-  return <figure className={styles.phoneFigure}>
+  // Account for the 7px device frame on each side of the hero image.
+  const sizes = hero
+    ? "(max-width: 620px) calc(15rem - 14px), (max-width: 860px) 286px, min(306px, calc(50svh - 119px))"
+    : "(max-width: 600px) 80vw, 340px";
+  return <figure className={styles.phoneFigure} data-hero={hero || undefined}>
     <AnanyaPhoneFrame>
-      <Image src={capture.image} alt={capture.alt} width={1024} height={2048} sizes="(max-width: 600px) 80vw, 340px" priority={priority} />
+      <Image src={capture.image} alt={capture.alt} width={1024} height={2048} sizes={sizes} priority={priority} />
     </AnanyaPhoneFrame>
     <figcaption>Ananya’s fictional introduction · AI-generated portrait</figcaption>
   </figure>;

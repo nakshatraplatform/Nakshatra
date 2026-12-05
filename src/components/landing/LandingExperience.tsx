@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Check, ChevronDown, FilePenLine, Globe2, MessageCircle, PauseCircle, Send, ShieldCheck, Smartphone, Trash2, UserCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, ChevronDown, Globe2, MessageCircle, ShieldCheck, Smartphone, UserCheck } from "lucide-react";
 import { ThemeSwitch } from "@/components/theme/ThemeSwitch";
 import { VivIntroBrand } from "@/components/brand/VivIntroBrand";
+import { FamilyQuestions } from "./FamilyQuestions";
+import { LifeProcessRail } from "./LifeProcessRail";
+import { LandingTitleWaves } from "./LandingTitleWaves";
 import { GuidedTour } from "./GuidedTour";
 import { VivaraMeaning } from "./VivaraMeaning";
 import { ProductStory } from "./ProductStory";
@@ -20,22 +23,15 @@ const trustFacts = [
   { icon: BadgeCheck, title: "Stay in control", body: "You choose who can view your published full portfolio for 15 days. You can unpublish or replace your link. Copies and emails already saved can’t be recalled." },
 ] as const;
 
-const linkLifecycle = [
-  { icon: FilePenLine, label: "Create", title: "Make your introduction.", body: "Save it privately until you’re ready to publish." },
-  { icon: Send, label: "Share", title: "Share your Vivara link.", body: "Send it when you’re looking. You choose who receives it; they may forward it." },
-  { icon: PauseCircle, label: "Pause or replace", title: "Take a break or change your link.", body: "Unpublish to stop viewing, or replace the link to retire the old URL." },
-  { icon: Trash2, label: "Leave", title: "Delete when you’re done.", body: "Request account deletion in Settings. A 24-hour recovery window comes first." },
-] as const;
-
 export function LandingExperience({ variant = "clarity" }: { variant?: LandingVariant }) {
   const concept = landingConcepts[variant];
   return (
-    <div className={`${styles.page} ${styles[variant]}`} data-landing-variant={variant}>
+    <LandingTitleWaves className={`${styles.page} ${styles[variant]}`} variant={variant}>
       <header className={styles.header}>
         <VivIntroBrand href="/" variant="horizontal" className={styles.brand} priority />
         <nav className={styles.navigation} aria-label="Main navigation">
           <ThemeSwitch />
-          <div className={styles.navigationLinks}><a href="#how">How it works</a><a href="#privacy">Your privacy</a><Link href="/received-a-link">Received a link?</Link><a href="#questions">Questions</a></div>
+          <div className={styles.navigationLinks}><a href="#how">How it works</a><a href="#privacy">Your privacy</a><Link className={styles.recipientLink} href="/received-a-link">Received a link?</Link><a href="#questions">Questions</a></div>
           <Link href="/login" className={styles.signIn}>Sign in</Link>
         </nav>
       </header>
@@ -46,23 +42,14 @@ export function LandingExperience({ variant = "clarity" }: { variant?: LandingVa
             <p className={styles.eyebrow}>A simple way to introduce yourself</p><h1>{concept.headline}</h1><p className={styles.heroLead}>{concept.lead}</p>
             <div className={styles.heroActions}><MarketingLink action="create" href="/signup" className={styles.primaryButton}>Create your introduction <ArrowRight aria-hidden="true" /></MarketingLink><MarketingLink action="sample" href="/demo" className={styles.secondaryButton}>See a sample introduction</MarketingLink></div>
             <p className={styles.heroNote}><Check aria-hidden="true" /> Free. Private until you publish.</p>
-          </div><div className={styles.heroDemo}><AnanyaPhone priority /><Link href="/demo" className={styles.demoLink}>Open the sample introduction <ArrowRight aria-hidden="true" /></Link></div>
+          </div><div className={styles.heroDemo}><AnanyaPhone priority hero /></div>
         </section>
 
         <ProductStory />
 
         <GuidedTour />
 
-        <section id="control" className={styles.stepsSection} aria-labelledby="control-heading">
-          <div className={styles.sectionHeading}><h2 id="control-heading">Keep control as life changes.</h2><p>Create, share, pause or leave when it makes sense for you.</p></div>
-          <div className={styles.stepsGrid}>
-            {linkLifecycle.map(({ icon: Icon, label, title, body }, index) => <article key={label}>
-              <span>{String(index + 1).padStart(2, "0")} · {label}</span>
-              <Icon aria-hidden="true" />
-              <h3>{title}</h3><p>{body}</p>
-            </article>)}
-          </div>
-        </section>
+        <LifeProcessRail />
 
         <VivaraMeaning />
 
@@ -79,15 +66,39 @@ export function LandingExperience({ variant = "clarity" }: { variant?: LandingVa
           </div>
         </section>
 
-        <section id="testimonials" className={styles.testimonialSection} aria-labelledby="testimonials-heading">
-          <div><h2 id="testimonials-heading">What early users think</h2><p>We are listening to people who create and receive introductions. We will share their words here only after they review and approve a quote.</p></div>
-          <div className={styles.testimonialInvitation}><MessageCircle aria-hidden="true" /><h3>Help shape VivIntro</h3><p>Used VivIntro, or received a Vivara link? Tell us what helped and what could be clearer.</p><Link href="/share-feedback" className={styles.secondaryButton}>Share your experience <ArrowRight aria-hidden="true" /></Link></div>
-        </section>
-        <section id="questions" className={styles.faqSection}><div className={styles.sectionHeading}><h2>Questions families ask</h2><p>Short answers to the questions that matter before you share.</p><p>New to the format? <Link href="/guides/marriage-biodata-format" className={styles.guideLink}>Read the marriage biodata guide</Link>.</p></div><div className={styles.faqList}>{landingFaqs.map((faq) => <details name="landing-faq" key={faq.question}><summary>{faq.question}<ChevronDown aria-hidden="true" /></summary><p>{faq.answer}</p></details>)}</div><Link href="/faq" className={styles.secondaryButton}>Read all questions</Link></section>
-        <section className={styles.finalCta}><div><h2>Your next introduction can start with a link.</h2><p>Prepare it privately. Publish when you’re ready. Review interest before approving full portfolio viewing.</p></div><div className={styles.finalAction}><MarketingLink action="create" href="/signup" className={styles.lightButton}>Create your introduction <ArrowRight aria-hidden="true" /></MarketingLink><span>Free. Private until you publish.</span></div></section>
+        <section id="questions" className={styles.faqSection}><div className={styles.sectionHeading}><h2>Questions families ask</h2><p>Short answers to the questions that matter before you share.</p><p>New to the format? <Link href="/guides/marriage-biodata-format" className={styles.guideLink}>Read the marriage biodata guide</Link>.</p></div><FamilyQuestions /><Link href="/faq" className={styles.secondaryButton}>Read all questions</Link></section>
       </main>
 
-      <footer className={styles.footer}><VivIntroBrand href="/" variant="full-symbol" className={styles.brand} /><p>Your Vivara link. Shared with care.</p><div><Link href="/about">About</Link><Link href="/faq">Questions</Link><Link href="/trust">Trust</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></div></footer>
-    </div>
+      <footer className={styles.footer} id="contact">
+        <div className={styles.footerInner}>
+          <div className={styles.finalCta}>
+            <h2>Your next introduction can start with a link.</h2>
+            <div className={styles.finalAction}>
+              <MarketingLink action="create" href="/signup" className={styles.lightButton}>Create your introduction <ArrowRight aria-hidden="true" /></MarketingLink>
+              <span>Free. Private until you publish.</span>
+            </div>
+          </div>
+          <div className={styles.footerColumns}>
+            <nav aria-label="Explore VivIntro">
+              <strong>VivIntro</strong>
+              <Link href="/about">About</Link>
+              <Link href="/faq">Questions</Link>
+              <Link href="/trust">Trust</Link>
+            </nav>
+            <nav aria-label="Legal">
+              <strong>Legal</strong>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+            </nav>
+            <div id="testimonials" className={styles.footerContact}>
+              <strong>Contact</strong>
+              <p>Questions or feedback? Write to us.</p>
+              <a href="mailto:hello@vivintro.com">hello@vivintro.com</a>
+            </div>
+          </div>
+          <VivIntroBrand href="/" variant="horizontal" tone="reverse" className={styles.footerBrand} />
+        </div>
+      </footer>
+    </LandingTitleWaves>
   );
 }

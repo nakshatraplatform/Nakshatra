@@ -17,18 +17,18 @@ describe("landing copy within the established presentation", () => {
     expect(screen.getByRole("link", { name: "See a sample introduction" })).toHaveAttribute("href", "/demo");
   });
 
-  it("keeps the book, phone chapters and name reveal in their original positions", () => {
+  it("keeps the process list, phone chapters and name reveal in their original positions", () => {
     render(<LandingExperience />);
     expect(document.querySelectorAll("#product-story [data-story-chapter]")).toHaveLength(3);
     expect(document.querySelectorAll("#product-story [data-story-shot]")).toHaveLength(3);
-    expect(document.querySelectorAll("#how [data-shelf-book]")).toHaveLength(4);
+    expect(document.querySelectorAll("#how [data-tour-step]")).toHaveLength(4);
     expect(screen.getByRole("navigation", { name: "Guided tour steps" })).toBeInTheDocument();
     expect(document.querySelector("#vivara [data-vivara-word]")).toHaveTextContent("Vivara");
-    expect(document.querySelectorAll("main > section[id]")).toHaveLength(9);
+    expect(document.querySelectorAll("main > section[id]")).toHaveLength(8);
     expect(document.querySelector("#control")).toHaveTextContent(/Unpublish to stop viewing/);
     expect(document.querySelector("#how")).toHaveTextContent(/Family and Astrology are optional/);
     expect(document.querySelector("#how")).toHaveTextContent(/Private details stay separate/);
-    expect(screen.getByRole("link", { name: /Share your experience/ })).toHaveAttribute("href", "/share-feedback");
+    expect(screen.getByRole("link", { name: "hello@vivintro.com" })).toHaveAttribute("href", "mailto:hello@vivintro.com");
   });
 
   it("keeps consent, privacy and saved-copy limits explicit", () => {
