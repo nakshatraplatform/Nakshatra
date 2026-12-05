@@ -14,7 +14,7 @@
 .steps article { position: relative; scroll-margin-top: 7rem; }
 .steps h3 { font: 500 clamp(1.35rem, 2vw, 2rem)/1.15 var(--font-portfolio-display), serif; }
 .steps h3 a { display: flex; align-items: baseline; gap: 1rem; padding-block: .4rem; min-height: 44px; color: inherit; }
-.steps h3 span { font: 600 .8rem/1.5 system-ui, sans-serif; color: var(--workspace-muted); font-variant-numeric: tabular-nums; }
+.steps h3 span { font-size: .8rem; font-weight: 600; line-height: 1.5; color: var(--workspace-muted); font-variant-numeric: tabular-nums; }
 .steps p { max-width: 58ch; margin-bottom: 1rem; }
 .tour [data-visual] { display: grid; min-height: 19rem; padding: 3.25rem clamp(1rem, 3vw, 3rem) 1rem; border: 1px solid var(--workspace-border); border-radius: .75rem; }
 .footer { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 2rem; justify-content: space-between; font-size: .875rem; color: var(--workspace-muted); }
