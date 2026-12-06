@@ -4,6 +4,11 @@
   /* Fixed hardware/capture surfaces, independent of the surrounding app theme. */
   --ui-demo-device-shell: #26333a;
   --ui-demo-device-screen: #faf7f0;
+  --ui-footer-background: linear-gradient(155deg, #182e35, #17565a);
+  --ui-footer-ink: #fff8eb;
+  --ui-footer-divider: #ffffff4d;
+  --ui-footer-label: #ddcdaa;
+  --ui-footer-action-ink: #19383b;
   color-scheme: light;
   --app-dark-canvas: #111b22;
   --app-dark-surface: #1b2932;

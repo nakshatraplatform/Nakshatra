@@ -2,7 +2,7 @@
 export const landingTitle = "Marriage biodata as a link | VivIntro";
 export const landingDescription = "Create your marriage biodata with VivIntro. Share it through your Vivara link, publish updates without resending files, and choose who can view your full portfolio.";
 export const landingConcepts = {
-  clarity: { headline: "Your marriage biodata, shared through one link.", lead: "Create your introduction with VivIntro. Vivara is the link you share. Save changes privately, then publish them at the same link. You decide who can view your full portfolio." },
+  clarity: { headline: "Your marriage biodata, shared through one link.", lead: "Create it on VivIntro. Vivara is the link you share. Publish updates there and choose who sees your private details." },
   control: { headline: "Share your biodata. Choose when to share more.", lead: "Create your introduction with VivIntro. Share your Vivara link, then review interest and decide whether to approve full portfolio viewing." },
   story: { headline: "Introduce yourself the way you want to be known.", lead: "Bring your story, family and photos together with VivIntro. Share your Vivara link and decide when to share more." },
 } as const;

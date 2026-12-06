@@ -10,7 +10,7 @@ describe("landing content and motion contract", () => {
     expect(screen.getByText("A simple way to introduce yourself")).toBeInTheDocument();
     expect(document.querySelector("#top")!.textContent?.match(/marriage biodata/gi)).toHaveLength(1);
     expect(document.querySelectorAll("#product-story [data-story-chapter]")).toHaveLength(3);
-    expect(document.querySelectorAll("#how [data-shelf-book]")).toHaveLength(4);
+    expect(document.querySelectorAll("#how [data-tour-step]")).toHaveLength(4);
     expect(document.querySelector("#vivara")).toBeInTheDocument();
   });
 

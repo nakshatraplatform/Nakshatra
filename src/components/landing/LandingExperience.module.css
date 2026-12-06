@@ -51,10 +51,7 @@
 .familySection,
 .samplesSection,
 .betaSection,
-.testimonialSection,
-.faqSection,
-.finalCta,
-.footer {
+.faqSection {
   width: min(1240px, calc(100% - 3rem));
   margin-inline: auto;
 }
@@ -206,10 +203,7 @@
 
 .heroDemo { text-align: center; }
 .heroDemo > figure { max-width: min(320px, calc((100svh - 210px) / 2)); }
-.demoLink { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: 1rem; font-size: .85rem; font-weight: 600; text-decoration: underline !important; text-underline-offset: 4px; }
-.demoLink svg { width: 1rem; }
 .vivaraWord { display: block; margin-top: .4rem; font-family: "Akaya Kanadaka", serif; font-size: clamp(4rem, 8vw, 6rem); font-weight: 400; line-height: 1.25; letter-spacing: 0; }
-.vivaraWord [data-vivara-letter] { display: inline-block; }
 .meaningRule { height: 2px; width: min(100%, 16rem); background: var(--workspace-ink); margin-top: 1.5rem; }
 .sharingCards { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2.5rem; }
 .sharingCards > article { padding: clamp(1.5rem, 3vw, 2.5rem); border: 1px solid var(--workspace-border); border-radius: 16px; scroll-margin-top: 6rem; }
@@ -356,7 +350,6 @@
 .problemSection,
 .meaningSection,
 .betaSection,
-.testimonialSection,
 .faqSection { padding-block: clamp(4.5rem, 7vw, 6rem); }
 
 .sectionHeading { max-width: 760px; }
@@ -468,46 +461,53 @@
 .betaDetails strong { color: var(--ink); font-size: 0.95rem; }
 .betaActions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
 
-.trustList, .faqList { display: grid; gap: 1rem; }
+.trustList { display: grid; gap: 1rem; }
 .trustList { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 2.5rem; }
-.trustList details, .faqList details { min-width: 0; border: 1px solid var(--line); border-radius: 0.8rem; background: var(--surface); transition: filter var(--default-transition-duration) var(--default-transition-timing-function); }
-.trustList details:hover, .faqList details:hover { border-color: var(--workspace-ink); background: var(--workspace-surface-muted); }
-.trustList details[open], .faqList details[open] { border-color: var(--workspace-ink); }
-.trustList summary, .faqList summary { display: flex; min-height: 64px; align-items: center; gap: 1rem; cursor: pointer; list-style: none; border-radius: 0.8rem; padding: 1rem 1rem; color: var(--ink); font-size: 0.93rem; font-weight: 700; line-height: 1.4; touch-action: manipulation; }
-.trustList summary::-webkit-details-marker, .faqList summary::-webkit-details-marker { display: none; }
-.trustList summary:focus-visible, .faqList summary:focus-visible { outline: 3px solid var(--workspace-ink); outline-offset: 3px; }
+.trustList details { min-width: 0; border: 1px solid var(--line); border-radius: 0.8rem; background: var(--surface); transition: filter var(--default-transition-duration) var(--default-transition-timing-function); }
+.trustList details:hover { border-color: var(--workspace-ink); background: var(--workspace-surface-muted); }
+.trustList details[open] { border-color: var(--workspace-ink); }
+.trustList summary { display: flex; min-height: 64px; align-items: center; gap: 1rem; cursor: pointer; list-style: none; border-radius: 0.8rem; padding: 1rem 1rem; color: var(--ink); font-size: 0.93rem; font-weight: 700; line-height: 1.4; touch-action: manipulation; }
+.trustList summary::-webkit-details-marker { display: none; }
+.trustList summary:focus-visible { outline: 3px solid var(--workspace-ink); outline-offset: 3px; }
 .trustList summary > svg:first-child { width: 1.1rem; height: 1.1rem; color: var(--workspace-ink); }
 .trustList summary span { min-width: 0; }
-.trustList .disclosureChevron, .faqList summary svg { width: 1rem; height: 1rem; margin-left: auto; transition: transform var(--default-transition-duration) var(--default-transition-timing-function); }
-.trustList details[open] .disclosureChevron, .faqList details[open] summary svg { transform: rotate(180deg); }
-.trustList p, .faqList p { max-width: 62ch; margin: 0; padding: 0 1rem 1rem; color: var(--muted); font-size: 0.86rem; line-height: 1.65; overflow-wrap: anywhere; }
+.trustList .disclosureChevron { width: 1rem; height: 1rem; margin-left: auto; transition: transform var(--default-transition-duration) var(--default-transition-timing-function); }
+.trustList details[open] .disclosureChevron { transform: rotate(180deg); }
+.trustList p { max-width: 62ch; margin: 0; padding: 0 1rem 1rem; color: var(--muted); font-size: 0.86rem; line-height: 1.65; overflow-wrap: anywhere; }
 
 .faqSection { display: grid; grid-template-columns: minmax(280px, 0.72fr) minmax(0, 1fr); gap: clamp(3rem, 8vw, 7rem); }
 .guideLink { color: var(--workspace-teal); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .guideLink:focus-visible { outline: 3px solid var(--workspace-ink); outline-offset: 3px; }
-.faqList summary { justify-content: space-between; }
-.testimonialSection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .72fr); gap: clamp(2rem, 7vw, 6rem); align-items: center; border-top: 1px solid var(--line); }
-.testimonialSection h2 { font-family: var(--font-portfolio-display), system-ui, sans-serif; font-size: clamp(2.5rem, 4.4vw, 4.25rem); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; }
-.testimonialSection > div:first-child p { max-width: 54ch; margin-top: 1rem; color: var(--muted); line-height: 1.7; }
-.testimonialInvitation { border-left: 1px solid var(--line); padding: 1.5rem 0 1.5rem 2.5rem; }
-.testimonialInvitation > svg { width: 1.6rem; height: 1.6rem; }
-.testimonialInvitation h3 { margin-top: 1rem; font-size: 1.25rem; }
-.testimonialInvitation p { margin-top: .6rem; color: var(--muted); line-height: 1.6; }
-.testimonialInvitation a { margin-top: 1.5rem; }
 
-.finalCta { display: flex; align-items: center; justify-content: space-between; gap: 3rem; border-radius: 1.2rem; padding: clamp(2rem, 5vw, 4rem); background: var(--teal); color: var(--workspace-canvas); }
-.finalCta .eyebrow { color: inherit; }
 .finalCta h2 { max-width: 15ch; font-size: clamp(2.4rem, 4.2vw, 4rem); }
-.finalCta p:last-child { margin-top: 1rem; color: inherit; }
 .lightButton { flex: none; background: var(--surface); color: var(--ink) !important; }
 .lightButton:hover { transform: translateY(-1px); background: var(--workspace-surface); }
 .finalAction { display: grid; flex: none; gap: 0.5rem; justify-items: stretch; text-align: center; }
 .finalAction span { color: inherit; font-size: 0.75rem; }
 
-.footer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.5rem; min-height: 120px; margin-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.75rem; }
-.footer p { text-align: center; }
-.footer > div { display: flex; justify-content: flex-end; gap: 1.5rem; }
-.footer > div a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Keep the traced contours of the brand artwork sharp at footer size. */
+.footer {
+  background: var(--ui-footer-background);
+  color: var(--ui-footer-ink);
+}
+.footerInner { width: min(100% - 3rem, 1240px); margin-inline: auto; padding-block: clamp(3rem, 7vw, 6rem) 2rem; }
+.finalCta { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding-bottom: clamp(2rem, 5vw, 4rem); border-bottom: 1px solid var(--ui-footer-divider); }
+.footerColumns { display: grid; grid-template-columns: auto 1fr auto; gap: clamp(2rem, 6vw, 6rem); padding-block: 2rem clamp(1.5rem, 4vw, 3.5rem); }
+.footerColumns nav, .footerContact { display: flex; flex-direction: column; align-items: start; }
+.footerColumns strong { margin-bottom: .65rem; font-size: .8rem; color: var(--ui-footer-label); }
+.footerColumns a { display: inline-flex; align-items: center; min-height: 44px; }
+.footerColumns a:hover, .footerContact a { text-decoration: underline; text-underline-offset: .22em; }
+.footer .footerBrand { display: flex; width: min(100%, 26rem); margin-inline: auto; }
+.footerBrand [data-brand-variant="horizontal"] { width: 100%; }
+.page .footer a:focus-visible { outline-color: var(--ui-footer-ink); }
+.page .footer .lightButton { background: var(--ui-footer-ink); color: var(--ui-footer-action-ink) !important; }
+@media (max-width: 620px) {
+  .footerInner { width: calc(100% - 2rem); }
+  .finalCta { flex-direction: column; align-items: flex-start; }
+  .footerColumns { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .footerContact { grid-column: 1 / -1; }
+}
 
 .control { --teal: var(--workspace-ink); --teal-soft: var(--workspace-surface-muted); }
 .story { --teal: var(--workspace-ink); --teal-soft: var(--workspace-surface-muted); --gold: var(--workspace-ink); }
@@ -516,7 +516,6 @@
 .page a:focus-visible,
 .page summary:focus-visible { outline: 3px solid var(--workspace-ink); outline-offset: 4px; border-radius: 0.3rem; }
 
-.finalCta a:focus-visible { outline-color: var(--workspace-canvas); }
 
 @media (min-width: 861px) and (min-height: 700px) and (max-height: 1000px) {
   .tourVisual { min-height: 0; padding: clamp(1rem, 2vw, 1.5rem); }
@@ -524,7 +523,7 @@
 
 
 @media (max-width: 1080px) {
-  .navigationLinks { display: none; }
+  .navigationLinks a:not(.recipientLink) { display: none; }
   .hero { grid-template-columns: minmax(0, 0.82fr) minmax(460px, 1.18fr); gap: 2rem; }
   .hero h1 { font-size: clamp(3.15rem, 6vw, 4.4rem); }
 }
@@ -534,7 +533,7 @@
 }
 
 @media (max-width: 860px) {
-  .header, .hero, .meaningSection, .problemSection, .stepsSection > *, .controlSection, .familySection, .samplesSection, .betaSection, .testimonialSection, .faqSection, .finalCta, .footer { width: min(100% - 2rem, 680px); }
+  .header, .hero, .meaningSection, .problemSection, .stepsSection > *, .controlSection, .familySection, .samplesSection, .betaSection, .faqSection { width: min(100% - 2rem, 680px); }
   .header { width: 100%; padding-inline: max(1rem, calc((100% - 680px) / 2)); }
   .hero { min-height: auto; grid-template-columns: 1fr; padding-block: 3.5rem; }
   .heroDemo > figure { max-width: 300px; }
@@ -550,28 +549,25 @@
   .problemGrid { gap: 1.5rem; }
   .controlSection { gap: 2.5rem; }
   .faqSection { gap: 2rem; }
-  .testimonialSection { grid-template-columns: 1fr; }
-  .testimonialInvitation { border-left: 0; border-top: 1px solid var(--line); padding: 1.5rem 0 0; }
   .familyGrid { grid-template-columns: 1fr; }
   .trustList { grid-template-columns: 1fr; }
   .familyGrid article { border-right: 0; border-bottom: 1px solid var(--line); }
   .familyGrid article:last-child { border-bottom: 0; }
   .samplesSection { width: 100%; padding-inline: 1rem; }
-  .finalCta { align-items: flex-start; flex-direction: column; gap: 2rem; }
-  .footer { grid-template-columns: 1fr auto; }
-  .footer p { display: none; }
   .tourVisual { min-height: 280px; }
 }
 
 @media (max-width: 620px) {
-  .header { min-height: 68px; }
+  .header { min-height: 68px; gap: .5rem; flex-wrap: wrap; }
+  .navigation { margin-inline-start: auto; }
   .signIn { display: inline-flex; }
   .brand { font-size: 0.75rem; }
   .navigation { gap: 0.5rem; }
-  .hero { gap: 2.5rem; padding-block: 3rem 3.5rem; }
+  .hero { gap: 1.25rem; padding-block: 1.5rem 2rem; }
+  .heroDemo > figure { width: min(100%, 15rem); }
   .hero h1 { margin-top: 1rem; font-size: clamp(2.75rem, 14vw, 4rem); line-height: 0.98; }
   .clarity .hero h1 { max-width: 13ch; font-size: clamp(2.6rem, 12.5vw, 3.45rem); }
-  .heroLead { margin-top: 1.5rem !important; font-size: 0.98rem; line-height: 1.6; }
+  .heroLead { margin-top: 1rem !important; font-size: 0.98rem; line-height: 1.6; }
   .heroActions { flex-direction: column; align-items: stretch; margin-top: 1.5rem; }
   .heroActions a { width: 100%; }
   .visual { padding: 7rem 0 1.5rem; }
@@ -591,7 +587,7 @@
   .previewLifecycle > span { grid-template-columns: 112px 1fr; align-items: center; gap: 0.5rem; padding: 0.5rem 0; }
   .previewLifecycle > svg { display: none; }
   .previewLifecycle [data-approved] { border-top: 1px solid var(--line); border-left: 0; padding-left: 0; }
-  .problemSection, .meaningSection, .betaSection, .testimonialSection, .faqSection, .stepsSection, .controlSection, .familySection, .samplesSection { padding-block: 3rem; }
+  .problemSection, .meaningSection, .betaSection, .faqSection, .stepsSection, .controlSection, .familySection, .samplesSection { padding-block: 3rem; }
   .sectionHeading h2, .controlIntro h2, .finalCta h2 { font-size: clamp(2.35rem, 11vw, 3.3rem); }
   .problemGrid, .stepsGrid, .familyGrid { margin-top: 2rem; }
   .problemGrid, .stepsGrid, .familyGrid, .betaDetails { grid-template-columns: 1fr; }
@@ -608,16 +604,12 @@
   .accessFlow svg { transform: rotate(90deg); }
   .betaDetails span, .betaDetails span:first-child { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 1.5rem 0; }
   .betaDetails span:last-child { border-bottom: 0; }
-  .faqList summary { min-height: 62px; }
-  .finalCta { border-radius: 0.9rem; }
   .lightButton { width: 100%; }
   .finalAction { width: 100%; }
-  .footer { grid-template-columns: 1fr; align-items: start; padding-block: 1.5rem; }
-  .footer > div { justify-content: flex-start; }
   .tourVisual { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .primaryButton:active, .secondaryButton:active, .lightButton:active { transform: none; }
-  .primaryButton, .secondaryButton, .lightButton, .trustList details, .faqList details, .trustList .disclosureChevron, .faqList summary svg { transition: none; }
+  .primaryButton, .secondaryButton, .lightButton, .trustList details, .trustList .disclosureChevron { transition: none; }
 }

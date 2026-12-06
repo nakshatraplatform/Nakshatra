@@ -60,17 +60,18 @@ test("owner explanatory note passes text contrast on the actual portfolio surfac
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
 
-test("tall desktop tour keeps each animated book reachable", async ({ page }) => {
+test("tall desktop tour keeps each process step reachable", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Pinned process list uses a desktop pointer.");
   for (const height of [1200, 1600]) {
     await page.setViewportSize({ width: 1440, height });
     await page.goto("/");
-    await expect(page.locator("#how")).toHaveAttribute("data-bookshelf", "true");
+    await expect(page.locator("#how")).toHaveAttribute("data-process-list", "true");
     await page.evaluate(() => document.fonts.ready);
     const link = page.getByRole("navigation", { name: "Guided tour steps" }).getByRole("link", { name: /^01/ });
     await link.click();
-    const book = page.locator('[data-tour-step="01"]');
-    await expect(book).toHaveAttribute("data-active", "true");
-    await expect(book.locator("h3")).toBeInViewport();
+    const step = page.locator('[data-tour-step="01"]');
+    await expect(link).toHaveAttribute("aria-current", "step");
+    await expect(step.locator("h3")).toBeInViewport();
   }
 });
 

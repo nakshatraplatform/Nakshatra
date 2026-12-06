@@ -49,7 +49,7 @@ export function FeedbackForm() {
   return <main id="main-content" className={styles.page}>
     <header className={styles.header}><VivIntroBrand href="/" variant="horizontal" /><ThemeSwitch /></header>
     <div className={styles.shell}>
-      <Link href="/#testimonials" className={styles.back}><ArrowLeft aria-hidden="true" /> Back to VivIntro</Link>
+      <Link href="/#contact" className={styles.back}><ArrowLeft aria-hidden="true" /> Back to VivIntro</Link>
       {sent ? <section className={styles.confirmation} role="status"><h1>Thank you for sharing.</h1><p>Your feedback was received privately. Nothing you wrote will appear on VivIntro without a separate review and your approval.</p><Link href="/" className={styles.button}>Return to home</Link></section> : <>
         <div className={styles.intro}><h1>Help make introductions clearer.</h1><p>Whether you created an introduction or received a Vivara link, we would like to hear what worked and what could be better.</p><p className={styles.privacy}>Please do not include phone numbers, addresses, passwords, or anyone else’s private details.</p></div>
         <form className={styles.form} onSubmit={submit}>
